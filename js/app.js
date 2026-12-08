@@ -1,0 +1,571 @@
+document.documentElement.classList.add("js");
+
+// ─── Configuración ─────────────────────────────────────────────
+
+// Número de WhatsApp con lada de país, solo dígitos. Ej: "525512345678"
+const WHATSAPP = "525528276864";
+const FB_ID = "648121918380718";
+
+// Clave de Google para el buscador de direcciones: va en js/config.js (no se sube a git).
+// Sin clave usa el buscador gratuito, que casi no conoce números de casa.
+const GOOGLE_KEY = window.GOOGLE_KEY || "";
+
+const SERVICES = [
+  {
+    name: "Tocada en Estado de México (zona oriente)",
+    short: "Estado de México · Oriente",
+    sub: "Neza, Chimalhuacán, La Paz, Chalco, Ixtapaluca, Texcoco",
+    price: 2500,
+    center: [19.40, -98.99],
+  },
+  {
+    name: "Tocada en Ciudad de México",
+    short: "Ciudad de México",
+    price: 3000,
+    center: [19.4326, -99.1332],
+  },
+  {
+    name: "Tocada foránea (fuera del área metropolitana)",
+    short: "Eventos foráneos",
+    sub: "Puebla, Morelos, Hidalgo y alrededores · más viáticos",
+    price: 3000,
+    extra: " + viáticos",
+    note: "Los viáticos (gasolina) se acuerdan aparte según la distancia.",
+    center: [19.4326, -99.1332],
+    zoom: 8,
+    noZones: true, // ya cobra viáticos aparte
+  },
+  {
+    name: "Serenata entre semana (área metropolitana)",
+    short: "Serenata entre semana",
+    sub: "Lunes a viernes · área metropolitana",
+    price: 1800,
+    serenata: true,
+    note: "Solo de lunes a viernes, en el área metropolitana.",
+    center: [19.4326, -99.1332],
+  },
+];
+
+// Precio por distancia desde donde sale el trío (Neza).
+// Los km son aproximados por carretera (línea recta × 1.3).
+const BASE = [19.40, -99.01]; // Nezahualcóyotl
+const ZONES = [
+  { upTo: 10, plus: 0 },
+  { upTo: 20, plus: 500 },
+  { upTo: 35, plus: 1000 },
+  // más de 35 km: se cotiza por WhatsApp
+];
+
+// ─── Utilidades ────────────────────────────────────────────────
+
+const $ = id => document.getElementById(id);
+const money = n => "$" + n.toLocaleString("es-MX");
+const field = id => $(id).value.trim();
+const toDate = value => new Date(value + "T12:00");
+
+let current;
+
+// ─── Opciones de servicio ──────────────────────────────────────
+
+SERVICES.forEach(service => {
+  const btn = document.createElement("button");
+  btn.className = "opt";
+  btn.setAttribute("aria-pressed", "false");
+  btn.innerHTML = `
+    <span>
+      <b>${service.short}</b>
+      ${service.sub ? `<small>${service.sub}</small>` : ""}
+    </span>
+    <span class="p serif">${service.noZones ? "" : "desde "}${money(service.price)}${service.extra ? "+" : ""}</span>`;
+  btn.onclick = () => select(service, btn);
+  $("options").append(btn);
+});
+
+function select(service, btn) {
+  current = service;
+
+  document.querySelectorAll(".opt")
+    .forEach(o => o.setAttribute("aria-pressed", o === btn));
+
+  $("svc").textContent = service.name;
+  $("note").textContent = service.note || "";
+  $("note").hidden = !service.note;
+
+  const result = $("result");
+  result.hidden = false;
+  result.classList.remove("pop");
+  void result.offsetWidth; // reinicia la animación
+  result.classList.add("pop");
+
+  showMap(service.center, service.zoom || 12);
+  update();
+  result.scrollIntoView({ block: "start" });
+}
+
+// ─── Fecha y hora (flatpickr) ──────────────────────────────────
+
+if (window.flatpickr) {
+  flatpickr.localize(flatpickr.l10ns.es);
+  $("fecha").type = $("hora").type = "text";
+
+  flatpickr("#fecha", {
+    altInput: true,
+    altInputClass: "pick cal",
+    altFormat: "l j \\d\\e F, Y",
+    dateFormat: "Y-m-d",
+    minDate: "today",
+    disableMobile: true,
+    onChange: update,
+  });
+
+  flatpickr("#hora", {
+    enableTime: true,
+    noCalendar: true,
+    dateFormat: "h:i K",
+    time_24hr: false, // el idioma español trae 24 h; lo dejamos igual que el campo: 6:00 PM
+    minuteIncrement: 15,
+    defaultHour: 18,
+    disableMobile: true,
+    onChange: update,
+  });
+}
+
+// ─── Ubicación: buscador + mapa para confirmar ─────────────────
+
+const CDMX = { lat: 19.4326, lng: -99.1332 };
+let map, spot, userMoved, autoLabel, geoTimer;
+
+function showMap(center, zoom) {
+  if (!window.L) {
+    document.querySelectorAll(".map-only").forEach(el => el.hidden = true);
+    return;
+  }
+
+  if (!map) {
+    map = L.map("map", { zoomControl: false, scrollWheelZoom: false }).setView(center, zoom);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
+    }).addTo(map);
+    L.control.zoom({ position: "bottomright" }).addTo(map);
+
+    map.on("dragstart", () => userMoved = true);
+    map.on("movestart", () => $("map-box").classList.add("moving"));
+    map.on("moveend", onMapMove);
+  } else if (!spot) {
+    map.setView(center, zoom);
+  }
+}
+
+// Muestra el mapa (oculto hasta elegir una dirección) con el pin en ese punto
+function goTo(lat, lng) {
+  if (!map) return;
+  $("map-box").hidden = false;
+  map.invalidateSize();
+  userMoved = true;
+  map.setView([lat, lng], 17);
+  hint("¿Es aquí? Si no, mueve el mapa hasta que el pin quede en el lugar.");
+}
+
+function onMapMove() {
+  $("map-box").classList.remove("moving");
+  if (!userMoved) return;
+
+  const { lat, lng } = map.getCenter();
+  spot = [lat.toFixed(5), lng.toFixed(5)];
+  update();
+
+  // Solo escribe la dirección sola si el cliente no la eligió de la lista
+  if (!autoLabel && field("lugar")) return;
+
+  clearTimeout(geoTimer); // espera a que el mapa se quede quieto
+  geoTimer = setTimeout(async () => {
+    try {
+      $("lugar").value = await addressAt(lat, lng);
+      autoLabel = true;
+      update();
+    } catch {}
+  }, 700);
+}
+
+// Dirección del punto del mapa: Google (trae número de casa) o, si no hay, OpenStreetMap
+async function addressAt(lat, lng) {
+  const g = await loadGoogle();
+  if (g) {
+    const { results } = await g.geocoder.geocode({ location: { lat, lng } });
+    if (results[0]) return results[0].formatted_address.replace(/, (México|Mexico)$/, "");
+  }
+  const query = new URLSearchParams({ format: "jsonv2", "accept-language": "es", lat, lon: lng, zoom: 18 });
+  const { address: a } = await (await fetch(`https://nominatim.openstreetmap.org/reverse?${query}`)).json();
+  return [
+    [a.road, a.house_number].filter(Boolean).join(" "),
+    a.neighbourhood || a.suburb,
+    a.city || a.town || a.village || a.municipality || a.county,
+    a.state,
+  ].filter(Boolean).join(", ");
+}
+
+function hint(text) {
+  $("map-hint").textContent = text;
+}
+
+$("locate").onclick = () => {
+  if (!navigator.geolocation) return hint("Tu teléfono no permite compartir la ubicación.");
+  hint("Buscando tu ubicación…");
+  navigator.geolocation.getCurrentPosition(
+    p => { autoLabel = true; goTo(p.coords.latitude, p.coords.longitude); },
+    () => hint("No pudimos obtener tu ubicación. Mejor escribe la dirección."),
+  );
+};
+
+// Solo con el mapa: el cliente lo mueve y la dirección se escribe sola
+$("pick-map").onclick = () => {
+  if (!map) return;
+  $("map-box").hidden = false;
+  map.invalidateSize();
+  autoLabel = true;
+  userMoved = false; // no escribas nada hasta que el cliente lo mueva
+  if (!spot) map.setView(map.getCenter(), 15);
+  hint("Mueve el mapa con el dedo hasta que el pin quede en el lugar del evento.");
+  $("map-box").scrollIntoView({ behavior: "smooth", block: "center" });
+};
+
+// ─── Sugerencias mientras escribe ──────────────────────────────
+// Con GOOGLE_KEY usa Google (conoce números de casa y salones).
+// Sin clave usa Photon: gratis, pero casi no tiene números de casa en México.
+
+const list = $("sugerencias");
+let results = [], active = -1, suggestTimer, requestId = 0, usingGoogle;
+
+const PIN_ICON = `<svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>`;
+
+$("lugar").addEventListener("input", () => {
+  autoLabel = false;
+  clearTimeout(suggestTimer);
+  suggestTimer = setTimeout(suggest, 300);
+});
+
+$("lugar").addEventListener("blur", closeList);
+
+$("lugar").addEventListener("keydown", e => {
+  if (list.hidden || !results.length) return;
+
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    e.preventDefault();
+    const step = e.key === "ArrowDown" ? 1 : -1;
+    highlight((active + step + results.length) % results.length);
+  } else if (e.key === "Enter") {
+    e.preventDefault();
+    pick(Math.max(active, 0));
+  } else if (e.key === "Escape") {
+    closeList();
+  }
+});
+
+async function suggest() {
+  const q = field("lugar");
+  if (q.length < 3) return closeList();
+
+  const id = ++requestId;
+  try {
+    const places = await loadGoogle();
+    const found = places ? await googleSuggestions(q, places) : await photonSuggestions(q);
+    if (id !== requestId) return; // llegó tarde: ya escribió otra cosa
+    usingGoogle = !!places;
+    results = found;
+    renderList();
+  } catch {}
+}
+
+// Google Places ─────────────────────────────────────────────────
+
+let googleReady, sessionToken;
+
+function loadGoogle() {
+  if (!GOOGLE_KEY) return null;
+  googleReady ||= new Promise((resolve, reject) => {
+    window.__googleReady = resolve;
+    const script = document.createElement("script");
+    script.src = `https://maps.googleapis.com/maps/api/js?key=${GOOGLE_KEY}&v=weekly&loading=async&language=es&region=MX&callback=__googleReady`;
+    script.onerror = reject;
+    document.head.append(script);
+  })
+    .then(async () => {
+      const { AutocompleteService, AutocompleteSessionToken } = await google.maps.importLibrary("places");
+      const { Geocoder } = await google.maps.importLibrary("geocoding");
+      return { service: new AutocompleteService(), geocoder: new Geocoder(), AutocompleteSessionToken };
+    })
+    .catch(() => null); // si Google falla, seguimos con Photon
+  return googleReady;
+}
+
+// Usa el buscador clásico de Google (Places API), el que tiene activada la clave
+async function googleSuggestions(input, g) {
+  sessionToken ||= new g.AutocompleteSessionToken();
+  const center = map?.getCenter() || CDMX;
+
+  const { predictions } = await g.service.getPlacePredictions({
+    input,
+    sessionToken,
+    language: "es",
+    componentRestrictions: { country: "mx" },
+    locationBias: { center: { lat: center.lat, lng: center.lng }, radius: 50000 },
+  });
+
+  return predictions.map(p => ({
+    title: p.structured_formatting.main_text,
+    detail: p.structured_formatting.secondary_text || "",
+    label: p.description,
+    approx: p.types.includes("route"), // calle sin número
+    locate: async () => {
+      sessionToken = null; // la búsqueda termina al elegir
+      const { results } = await g.geocoder.geocode({ placeId: p.place_id });
+      const loc = results[0].geometry.location;
+      return { lat: loc.lat(), lng: loc.lng() };
+    },
+  }));
+}
+
+// Photon (respaldo gratuito) ───────────────────────────────────
+
+async function photonSuggestions(q) {
+  const center = map?.getCenter() || CDMX;
+  const query = new URLSearchParams({
+    q,
+    limit: 12, // pide de más: la misma calle llega repetida por tramos
+    lat: center.lat,
+    lon: center.lng,
+    bbox: "-100.6,18.2,-97.0,21.0", // Centro del país: CDMX, Edo. Méx. y estados vecinos
+  });
+  const search = async () => (await (await fetch(`https://photon.komoot.io/api/?${query}`)).json()).features;
+  const number = houseNumber(q);
+
+  // Con el número casi nunca encuentra nada: busca la calle sola y luego le pone el número
+  // (primero lo intenta con número por calles como "Calle 5")
+  let features = await search();
+  if (!features.length && number) {
+    query.set("q", q.replace(/(?:#|\bn[oú]m?\.?\s*)?\b\d{1,5}[a-z]?\b(?!.*\d)/i, " ").trim());
+    features = await search();
+  }
+
+  return features
+    .map(f => photonPlace(f, number))
+    .filter((place, i, all) => all.findIndex(o => o.label === place.label) === i)
+    .sort((a, b) => number ? b.isStreet - a.isStreet : 0) // con número, calles primero
+    .slice(0, 6);
+}
+
+// Número exterior que escribió el cliente: "Av. Chimalhuacán 245", "Calle 5 #12", "Reforma No. 30"
+const houseNumber = q =>
+  q.match(/(?:#|\bn[oú]m?\.?\s*)?\b(\d{1,5}[a-z]?)\b(?!.*\d)/i)?.[1];
+
+function photonPlace({ properties: p, geometry }, number) {
+  const isStreet = p.osm_key === "highway";
+  const street = [p.street, p.housenumber].filter(Boolean).join(" ");
+  let title = p.name || street || p.city || p.state;
+
+  // Photon casi no tiene números de casa: se lo ponemos a la calle
+  // (sin repetirlo si ya es parte del nombre, como en "Calle 5")
+  const hasNumber = new RegExp(`\\b${number}\\b`, "i").test(title);
+  if (isStreet && number && !hasNumber) title += " " + number;
+  const approx = isStreet && !number; // calle sin número: falta escribirlo
+
+  const detail = [p.name && street, p.district || p.locality, p.city || p.county, p.state]
+    .filter(part => part && part !== title).join(", ");
+  const [lng, lat] = geometry.coordinates;
+  const [w, n, e, s] = p.extent || [];
+
+  return {
+    title, detail, isStreet, approx,
+    label: [title, detail].filter(Boolean).join(", "),
+    // En calles damos el tramo completo: no sabemos dónde está la casa
+    locate: async () => ({ lat, lng, bounds: isStreet && p.extent && [[s, w], [n, e]] }),
+  };
+}
+
+// Lista ─────────────────────────────────────────────────────────
+
+function renderList() {
+  active = -1;
+
+  if (!results.length) {
+    list.innerHTML = `<li class="empty">No encontramos esa dirección. Revisa cómo está escrita.</li>`;
+  } else {
+    list.replaceChildren(...results.map((place, i) => {
+      const li = document.createElement("li");
+      li.id = "sug-" + i;
+      li.setAttribute("role", "option");
+      li.innerHTML = `${PIN_ICON}<span><b></b><small></small></span>`;
+      li.querySelector("b").textContent = place.title;
+      li.querySelector("small").textContent = place.detail;
+      li.onmousedown = e => e.preventDefault(); // evita que el campo pierda el foco
+      li.onclick = () => pick(i);
+      return li;
+    }));
+    // Google pide mostrar su crédito cuando sus resultados van sin su mapa
+    if (usingGoogle) list.insertAdjacentHTML("beforeend", `<li class="powered" aria-hidden="true">Búsqueda por Google</li>`);
+  }
+
+  list.hidden = false;
+  $("lugar").setAttribute("aria-expanded", "true");
+}
+
+function highlight(i) {
+  active = i;
+  list.querySelectorAll("[role=option]").forEach((li, j) => li.setAttribute("aria-selected", j === i));
+  $("lugar").setAttribute("aria-activedescendant", "sug-" + i);
+}
+
+function closeList() {
+  list.hidden = true;
+  $("lugar").setAttribute("aria-expanded", "false");
+  $("lugar").removeAttribute("aria-activedescendant");
+}
+
+async function pick(i) {
+  const place = results[i];
+  $("lugar").value = place.label;
+  autoLabel = false; // la eligió el cliente: no la cambies al mover el pin
+  closeList();
+  update();
+
+  try {
+    const { lat, lng, bounds } = await place.locate();
+    goTo(lat, lng);
+    if (bounds) {
+      map?.fitBounds(bounds, { maxZoom: 18 });
+      if (!place.approx) hint("Encontramos la calle, pero no la casa exacta. Mueve el mapa hasta que el pin quede en tu casa.");
+    }
+  } catch {
+    hint("No pudimos mostrarla en el mapa, pero tu dirección sí se enviará.");
+  }
+
+  // Calle sin número: deja el cursor después de la calle para escribirlo ahí mismo
+  if (place.approx) {
+    const input = $("lugar");
+    input.value = place.title + " " + place.label.slice(place.title.length);
+    input.focus();
+    input.setSelectionRange(place.title.length + 1, place.title.length + 1);
+    hint("Escribe el número de la casa después del nombre de la calle.");
+  }
+}
+
+// ─── Mensaje de cotización ─────────────────────────────────────
+
+// Quita el espacio que dejamos para el número si no lo escribió
+const address = () => field("lugar").replace(/\s+,/g, ",");
+
+// Km aproximados por carretera desde Neza hasta el pin
+function km() {
+  if (!spot) return null;
+  const rad = d => d * Math.PI / 180;
+  const [lat, lng] = spot.map(Number);
+  const x = rad(lng - BASE[1]) * Math.cos(rad((lat + BASE[0]) / 2));
+  const y = rad(lat - BASE[0]);
+  return Math.round(Math.hypot(x, y) * 6371 * 1.3);
+}
+
+// Precio según el servicio y la distancia. null = se cotiza por WhatsApp
+function price() {
+  const d = km();
+  if (current.noZones || d === null) return current.price;
+  const zone = ZONES.find(z => d <= z.upTo);
+  return zone ? current.price + zone.plus : null;
+}
+
+function showPrice() {
+  const p = price(), d = km();
+  $("price").innerHTML = p === null ? "Por cotizar"
+    : (d === null && !current.noZones ? "<small>desde </small>" : "")
+      + money(p) + (current.extra ? `<small>${current.extra}</small>` : "");
+
+  $("zone").hidden = current.noZones;
+  $("zone").textContent =
+    d === null ? "El precio final depende de la distancia: escribe la dirección abajo."
+    : p === null ? `El lugar queda a unos ${d} km. Mándanos tu solicitud y te damos el precio.`
+    : `Precio para un lugar a unos ${d} km de Nezahualcóyotl.`;
+}
+
+function message() {
+  const fecha = field("fecha") && toDate(field("fecha")).toLocaleDateString("es-MX", {
+    weekday: "long", day: "numeric", month: "long", year: "numeric",
+  });
+
+  return [
+    "Hola Trío Roma, quiero cotizar:",
+    `• Servicio: ${current.name}`,
+    price() === null
+      ? `• Precio: por cotizar (a unos ${km()} km)`
+      : `• Precio: ${money(price())}${current.extra || ""} MXN`,
+    field("evento") && `• Evento: ${field("evento")}`,
+    fecha           && `• Fecha: ${fecha}`,
+    field("hora")   && `• Hora: ${field("hora")}`,
+    address()       && `• Lugar: ${address()}`,
+    spot            && `• Mapa: https://maps.google.com/?q=${spot.join(",")}`,
+    field("temas")  && `• Canciones: ${field("temas")}`,
+  ].filter(Boolean).join("\n");
+}
+
+function update() {
+  if (!current) return;
+  showPrice();
+
+  const day = field("fecha") && toDate(field("fecha")).getDay();
+  const isWeekend = day === 0 || day === 6;
+  $("weekend").hidden = !(current.serenata && isWeekend);
+
+  if (WHATSAPP) {
+    $("wa").href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(message())}`;
+  }
+}
+
+// ─── Formulario y contacto ─────────────────────────────────────
+
+$("form").addEventListener("submit", e => e.preventDefault());
+$("form").addEventListener("input", update);
+
+$("fb").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(message());
+    $("copied").hidden = false;
+  } catch {}
+  window.open(`https://m.me/${FB_ID}`, "_blank", "noopener");
+};
+
+if (WHATSAPP) {
+  $("wa-social").href = `https://wa.me/${WHATSAPP}`;
+} else {
+  $("wa").classList.add("off");
+  $("wa").querySelector("span").textContent = "WhatsApp (próximamente)";
+  $("wa-social").hidden = true;
+}
+
+// ─── Video (carga YouTube solo al tocarlo) ─────────────────────
+
+$("yt").onclick = function () {
+  this.innerHTML = `
+    <iframe
+      src="https://www.youtube-nocookie.com/embed/Gs9F0rgJSzE?autoplay=1&rel=0&playsinline=1"
+      title="Trío Roma en vivo"
+      referrerpolicy="strict-origin-when-cross-origin"
+      allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+      allowfullscreen></iframe>`;
+  this.onclick = null;
+};
+
+// ─── Efectos de scroll ─────────────────────────────────────────
+
+// Barra superior al pasar la portada
+new IntersectionObserver(([entry]) => {
+  $("bar").classList.toggle("on", !entry.isIntersecting);
+}).observe(document.querySelector(".hero"));
+
+// Aparición suave de secciones
+function reveal() {
+  document.querySelectorAll(".reveal:not(.in)").forEach(el => {
+    if (el.getBoundingClientRect().top < innerHeight * 0.9) el.classList.add("in");
+  });
+}
+
+addEventListener("scroll", reveal, { passive: true });
+reveal();
