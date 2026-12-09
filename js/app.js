@@ -71,7 +71,13 @@ const money = n => "$" + n.toLocaleString("es-MX");
 const field = id => $(id).value.trim();
 const toDate = value => new Date(value + "T12:00");
 
-let current;
+// Medición (Google Tag Manager). Nunca debe romper la página: si GTM no carga, no pasa nada.
+// Solo datos de categoría: jamás nombres, teléfonos, direcciones, coordenadas, canciones ni mensajes.
+function measure(event, params = {}) {
+  try { (window.dataLayer = window.dataLayer || []).push({ event, ...params }); } catch {}
+}
+
+let current, quoteStarted, lastQuote;
 
 // ─── Opciones de servicio ──────────────────────────────────────
 
@@ -91,6 +97,8 @@ SERVICES.forEach(service => {
 
 function select(service, btn) {
   current = service;
+  if (!quoteStarted) measure("quote_start", { service: service.short });
+  quoteStarted = true;
 
   document.querySelectorAll(".opt")
     .forEach(o => o.setAttribute("aria-pressed", o === btn));
@@ -499,6 +507,13 @@ function showPrice() {
     d === null ? "Este es el precio base. Escribe la dirección y te mostramos el precio exacto."
     : p === null ? `El lugar queda a unos ${d} km. Mándanos tu solicitud y te damos el precio.`
     : `Precio exacto para tu dirección (a unos ${d} km de nosotros).`;
+
+  // Cotización completa = ya hay dirección en el mapa. Una vez por servicio y resultado, no en cada tecla.
+  const quote = d === null ? null : current.short + "|" + p;
+  if (quote && quote !== lastQuote) {
+    measure("quote_completed", { service: current.short, quote_type: p === null || current.noZones ? "por_mensaje" : "precio_exacto" });
+  }
+  lastQuote = quote;
 }
 
 function message() {
@@ -509,8 +524,8 @@ function message() {
   return [
     "Hola Trío Roma, quiero cotizar:",
     `• Servicio: ${current.name}`,
-    // Sin dirección no hay distancia: el precio se da al confirmar el lugar
-    !spot && !current.noZones ? null
+    // Sin ubicación no se manda precio: se da al confirmar el lugar
+    !spot ? null
     : price() === null
       ? `• Precio: por cotizar (a unos ${km()} km)`
       : `• Precio: ${current.noZones ? "desde " : ""}${money(price())} MXN`,
@@ -734,3 +749,30 @@ function reveal() {
 
 addEventListener("scroll", reveal, { passive: true });
 reveal();
+
+// ─── Medición de clics ─────────────────────────────────────────
+// Un solo escucha (fase de captura): no toca los botones ni sus enlaces.
+// Se mide el clic, no si el mensaje o la llamada se completaron.
+
+const clickOrigin = el =>
+  el.closest(".hero") ? "portada"
+  : el.closest("#cotiza") ? "cotizador"
+  : el.closest(".showcase") ? "galeria"
+  : el.closest(".social") ? "redes"
+  : "contacto";
+
+let videoTracked;
+
+document.addEventListener("click", e => {
+  const el = e.target.closest?.("a, button");
+  if (!el) return;
+  const href = el.getAttribute("href") || "";
+
+  if (el.id === "r-send") { if (rating) measure("review_click", { action: "enviar_opinion" }); }
+  else if (href.startsWith("https://wa.me/")) measure("whatsapp_click", { origin: clickOrigin(el) });
+  else if (href.startsWith("tel:")) measure("phone_click", { origin: clickOrigin(el) });
+  else if (href.startsWith("https://m.me/")) measure("messenger_click", { origin: clickOrigin(el) });
+  else if (href.includes("facebook.com/") && href.includes("/reviews")) measure("review_click", { action: "ver_facebook" });
+  else if (el.id === "share") measure("share_click", { method: navigator.share ? "menu" : "copiar" });
+  else if (el.id === "yt" && !videoTracked) { videoTracked = true; measure("video_click"); }
+}, true);

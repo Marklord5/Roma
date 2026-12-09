@@ -1,22 +1,22 @@
 <!DOCTYPE html>
 <html lang="es-MX">
 <head>
-<!-- Google Tag Manager (GTM-PBFVG2R2) -->
-<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-PBFVG2R2"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-</script>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-PBFVG2R2');</script>
+<!-- End Google Tag Manager -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fbf6ee">
-<title>Trío Musical en Vivo en CDMX y Edomex · Trío Roma</title>
-<meta name="description" content="Trío musical para bodas, serenatas, cumpleaños, XV años y funerales en CDMX y Estado de México. Música en vivo: boleros, rancheras y trova. Cotiza al instante.">
+<title>Trío Musical CDMX y Edomex | Serenatas | Trío Roma</title>
+<meta name="description" content="Contrata a Trío Roma para serenatas, bodas y cumpleaños en CDMX y Estado de México. Serenatas entre semana desde $1,800 MXN. Cotiza por WhatsApp.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://trio-musical-cdmx.com/">
-<meta property="og:title" content="Trío Musical en Vivo en CDMX y Edomex · Trío Roma">
-<meta property="og:description" content="Música de trío en vivo para bodas, cumpleaños y serenatas. Cotiza en segundos y escríbenos por WhatsApp.">
+<meta property="og:title" content="Trío Musical CDMX y Edomex | Serenatas | Trío Roma">
+<meta property="og:description" content="Trío musical en vivo para serenatas, bodas y cumpleaños en CDMX y Estado de México. Cotiza en segundos y escríbenos por WhatsApp.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://trio-musical-cdmx.com/">
 <meta property="og:site_name" content="Trío Roma">
@@ -31,74 +31,126 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css">
 <link rel="stylesheet" href="css/styles.css">
-<!-- Datos para Google: quiénes somos, dónde tocamos, precios y contacto -->
+<!-- Datos para Google: quiénes somos, dónde tocamos, precios base y preguntas frecuentes.
+     Los precios deben coincidir con SERVICES en js/app.js. Sin dirección ni coordenadas exactas:
+     el trío va al lugar del evento (negocio de área de servicio). -->
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": ["MusicGroup", "LocalBusiness"],
-  "@id": "https://trio-musical-cdmx.com/#trio",
-  "name": "Trío Roma",
-  "alternateName": "Trío Roma · Trío musical en vivo",
-  "description": "Trío musical en vivo para bodas, serenatas, cumpleaños, aniversarios, XV años y funerales en Ciudad de México y Estado de México. Boleros, rancheras, trova y música del recuerdo.",
-  "url": "https://trio-musical-cdmx.com/",
-  "image": "https://trio-musical-cdmx.com/img/trio-guitarras.jpg",
-  "logo": "https://trio-musical-cdmx.com/img/apple-touch-icon.png",
-  "telephone": "+52 55 2827 6864",
-  "priceRange": "$1,800 - $3,000 MXN",
-  "currenciesAccepted": "MXN",
-  "genre": ["Bolero", "Ranchera", "Trova", "Música romántica"],
-  "address": {
-    "@type": "PostalAddress",
-    "addressLocality": "Nezahualcóyotl",
-    "addressRegion": "Estado de México",
-    "addressCountry": "MX"
-  },
-  "geo": { "@type": "GeoCoordinates", "latitude": 19.40, "longitude": -99.01 },
-  "areaServed": [
-    { "@type": "City", "name": "Ciudad de México" },
-    { "@type": "State", "name": "Estado de México" },
-    { "@type": "City", "name": "Nezahualcóyotl" },
-    { "@type": "City", "name": "Chimalhuacán" },
-    { "@type": "City", "name": "Los Reyes La Paz" },
-    { "@type": "City", "name": "Chalco" },
-    { "@type": "City", "name": "Ixtapaluca" },
-    { "@type": "City", "name": "Texcoco" },
-    { "@type": "State", "name": "Puebla" },
-    { "@type": "State", "name": "Morelos" },
-    { "@type": "State", "name": "Hidalgo" }
-  ],
-  "sameAs": [
-    "https://www.facebook.com/648121918380718",
-    "https://www.youtube.com/watch?v=Gs9F0rgJSzE"
-  ],
-  "makesOffer": [
-    { "@type": "Offer", "name": "Trío musical en Estado de México (zona oriente)", "price": 2500, "priceCurrency": "MXN" },
-    { "@type": "Offer", "name": "Trío musical en Ciudad de México", "price": 3000, "priceCurrency": "MXN" },
-    { "@type": "Offer", "name": "Serenata entre semana", "price": 1800, "priceCurrency": "MXN" },
-    { "@type": "Offer", "name": "Trío musical para eventos foráneos", "price": 3000, "priceCurrency": "MXN" }
-  ]
-}
-</script>
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": [
-    { "@type": "Question", "name": "¿Cuánto cuesta un trío musical?",
-      "acceptedAnswer": { "@type": "Answer", "text": "Una serenata entre semana cuesta desde $1,800. Una tocada en el oriente del Estado de México desde $2,500 y en Ciudad de México desde $3,000. El precio exacto depende de la distancia." } },
-    { "@type": "Question", "name": "¿Qué música toca el trío?",
-      "acceptedAnswer": { "@type": "Answer", "text": "Boleros, rancheras, trova, baladas y música del recuerdo. Si quieres una canción en especial, avísanos y la llevamos." } },
-    { "@type": "Question", "name": "¿A qué zonas van?",
-      "acceptedAnswer": { "@type": "Answer", "text": "Toda la Ciudad de México y el Estado de México: Neza, Chimalhuacán, La Paz, Chalco, Ixtapaluca, Texcoco, Iztapalapa y más. También hacemos eventos foráneos en Puebla, Morelos e Hidalgo." } },
-    { "@type": "Question", "name": "¿Para qué eventos contratan al trío?",
-      "acceptedAnswer": { "@type": "Answer", "text": "Bodas, serenatas, cumpleaños, aniversarios, XV años, misas, funerales y reuniones familiares o de empresa." } },
-    { "@type": "Question", "name": "¿Cómo aparto la fecha?",
-      "acceptedAnswer": { "@type": "Answer", "text": "Cotiza en esta página y envíanos tu solicitud por WhatsApp al 55 2827 6864. Te confirmamos disponibilidad y precio final." } }
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://trio-musical-cdmx.com/#website",
+      "url": "https://trio-musical-cdmx.com/",
+      "name": "Trío Roma",
+      "inLanguage": "es-MX",
+      "publisher": { "@id": "https://trio-musical-cdmx.com/#trio" }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://trio-musical-cdmx.com/#webpage",
+      "url": "https://trio-musical-cdmx.com/",
+      "name": "Trío Musical CDMX y Edomex | Serenatas | Trío Roma",
+      "inLanguage": "es-MX",
+      "isPartOf": { "@id": "https://trio-musical-cdmx.com/#website" },
+      "about": { "@id": "https://trio-musical-cdmx.com/#trio" },
+      "primaryImageOfPage": "https://trio-musical-cdmx.com/img/trio-guitarras.jpg"
+    },
+    {
+      "@type": ["MusicGroup", "LocalBusiness"],
+      "@id": "https://trio-musical-cdmx.com/#trio",
+      "name": "Trío Roma",
+      "description": "Trío musical en vivo para bodas, serenatas, cumpleaños, aniversarios, XV años y funerales en Ciudad de México y Estado de México. Boleros, rancheras, trova y música del recuerdo.",
+      "url": "https://trio-musical-cdmx.com/",
+      "image": "https://trio-musical-cdmx.com/img/trio-guitarras.jpg",
+      "logo": "https://trio-musical-cdmx.com/img/apple-touch-icon.png",
+      "telephone": "+52 55 2827 6864",
+      "priceRange": "Desde $1,800 MXN",
+      "currenciesAccepted": "MXN",
+      "genre": ["Bolero", "Ranchera", "Trova", "Música romántica"],
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Nezahualcóyotl",
+        "addressRegion": "Estado de México",
+        "addressCountry": "MX"
+      },
+      "areaServed": [
+        { "@type": "State", "name": "Ciudad de México" },
+        { "@type": "State", "name": "Estado de México" },
+        { "@type": "City", "name": "Nezahualcóyotl" },
+        { "@type": "City", "name": "Chimalhuacán" },
+        { "@type": "City", "name": "Los Reyes La Paz" },
+        { "@type": "City", "name": "Chalco" },
+        { "@type": "City", "name": "Ixtapaluca" },
+        { "@type": "City", "name": "Texcoco" },
+        { "@type": "AdministrativeArea", "name": "Iztapalapa" },
+        { "@type": "State", "name": "Puebla" },
+        { "@type": "State", "name": "Morelos" },
+        { "@type": "State", "name": "Hidalgo" }
+      ],
+      "sameAs": ["https://www.facebook.com/648121918380718"],
+      "subjectOf": {
+        "@type": "VideoObject",
+        "name": "Trío Roma en vivo",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/Gs9F0rgJSzE",
+        "url": "https://www.youtube.com/watch?v=Gs9F0rgJSzE",
+        "thumbnailUrl": "https://i.ytimg.com/vi/Gs9F0rgJSzE/hqdefault.jpg"
+      },
+      "makesOffer": [
+        {
+          "@type": "Offer",
+          "name": "Trío musical en Estado de México (zona oriente)",
+          "description": "Precio base. Puede aumentar según la distancia desde Nezahualcóyotl.",
+          "areaServed": { "@type": "State", "name": "Estado de México" },
+          "priceSpecification": { "@type": "PriceSpecification", "minPrice": 2500, "priceCurrency": "MXN" }
+        },
+        {
+          "@type": "Offer",
+          "name": "Trío musical en Ciudad de México",
+          "description": "Precio base. Puede aumentar según la distancia desde Nezahualcóyotl.",
+          "areaServed": { "@type": "State", "name": "Ciudad de México" },
+          "priceSpecification": { "@type": "PriceSpecification", "minPrice": 3000, "priceCurrency": "MXN" }
+        },
+        {
+          "@type": "Offer",
+          "name": "Serenata entre semana (área metropolitana)",
+          "description": "Solo de lunes a viernes, en el área metropolitana. Precio base; puede aumentar según la distancia.",
+          "priceSpecification": { "@type": "PriceSpecification", "minPrice": 1800, "priceCurrency": "MXN" }
+        },
+        {
+          "@type": "Offer",
+          "name": "Trío musical para eventos foráneos",
+          "description": "Puebla, Morelos, Hidalgo y alrededores. El precio final depende de la distancia y se confirma por mensaje.",
+          "priceSpecification": { "@type": "PriceSpecification", "minPrice": 3000, "priceCurrency": "MXN" }
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://trio-musical-cdmx.com/#preguntas",
+      "isPartOf": { "@id": "https://trio-musical-cdmx.com/#webpage" },
+      "mainEntity": [
+        { "@type": "Question", "name": "¿Cuánto cuesta un trío musical?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Una serenata entre semana cuesta desde $1,800. Una tocada en el oriente del Estado de México desde $2,500 y en Ciudad de México desde $3,000. El precio exacto depende de la distancia." } },
+        { "@type": "Question", "name": "¿Qué música toca el trío?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Boleros, rancheras, trova, baladas y música del recuerdo. Si quieres una canción en especial, avísanos y la llevamos." } },
+        { "@type": "Question", "name": "¿A qué zonas van?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Toda la Ciudad de México y el Estado de México: Neza, Chimalhuacán, La Paz, Chalco, Ixtapaluca, Texcoco, Iztapalapa y más. También hacemos eventos foráneos en Puebla, Morelos e Hidalgo." } },
+        { "@type": "Question", "name": "¿Para qué eventos contratan al trío?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Bodas, serenatas, cumpleaños, aniversarios, XV años, misas, funerales y reuniones familiares o de empresa." } },
+        { "@type": "Question", "name": "¿Cómo aparto la fecha?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Cotiza en esta página y envíanos tu solicitud por WhatsApp al 55 2827 6864. Te confirmamos disponibilidad y precio final." } }
+      ]
+    }
   ]
 }
 </script>
 </head>
 <body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PBFVG2R2"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
 <!-- Logo de WhatsApp (se reutiliza con <use href="#i-wa">) -->
 <svg hidden><symbol id="i-wa" viewBox="0 0 24 24"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.08-.3-.15-1.26-.47-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.91-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.07.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.7.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2-1.42.25-.7.25-1.29.18-1.41-.08-.13-.27-.2-.57-.35m-5.42 7.4h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.88 9.88m8.41-18.3A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.89c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.88 11.88 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.89a11.82 11.82 0 0 0-3.48-8.41z"/></symbol><symbol id="i-tel" viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z"/></symbol></svg>
 <nav class="bar" id="bar">
@@ -110,7 +162,7 @@
   <img src="img/portada.jpg" alt="Trío Roma, ilustración de tres músicos con guitarras" width="1536" height="1024" fetchpriority="high">
   <div class="copy">
     <p class="eyebrow">Trío Roma · CDMX y Edomex</p>
-    <h1 class="serif">Trío musical en vivo para tus momentos especiales</h1>
+    <h1 class="serif">Trío musical en vivo en CDMX y Estado de México</h1>
     <div class="ctas">
       <a class="pill" href="#cotiza">Cotiza en segundos</a>
       <a class="pill glass" href="#video">▶ Ver video</a>
@@ -118,7 +170,7 @@
     <p class="events">Tocamos en bodas, cumpleaños, serenatas, aniversarios y funerales.</p>
     <div class="contact">
       <p>¿Prefieres hablar con nosotros?</p>
-      <a class="btn wa wa-direct" target="_blank" rel="noopener">
+      <a class="btn wa wa-direct" href="https://wa.me/525528276864" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24"><use href="#i-wa"/></svg>
         Escribir por WhatsApp
       </a>
@@ -205,7 +257,7 @@
             <li>Toca el botón azul. En el chat, deja el dedo apretado donde se escribe y elige <b>Pegar</b>. Luego envíalo.</li>
           </ol>
           <textarea id="fb-text" rows="5" readonly hidden></textarea>
-          <a class="btn fb" id="fb-open" target="_blank" rel="noopener">Abrir Messenger</a>
+          <a class="btn fb" id="fb-open" href="https://m.me/648121918380718" target="_blank" rel="noopener">Abrir Messenger</a>
         </div>
       </form>
     </div>
@@ -217,7 +269,7 @@
       <h2 class="serif">Escúchanos</h2>
     </div>
     <button class="media yt" id="yt" aria-label="Reproducir video de Trío Roma">
-      <img src="https://i.ytimg.com/vi/Gs9F0rgJSzE/hqdefault.jpg" alt="" loading="lazy">
+      <img src="https://i.ytimg.com/vi/Gs9F0rgJSzE/hqdefault.jpg" alt="" width="480" height="360" loading="lazy">
       <span class="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
     </button>
   </section>
@@ -231,8 +283,8 @@
     <div class="showcase">
       <div class="track" id="track">
       <a class="slide" href="#cotiza"><img src="img/trio-grupo.jpg" alt="Trío Roma: música en vivo para serenatas, eventos sociales, bodas y aniversarios. Reserva tu evento." width="1536" height="1024" loading="lazy"></a>
-      <a class="slide wa-direct" target="_blank" rel="noopener"><img src="img/trio-guitarras.jpg" alt="Trío Roma con sus guitarras: serenatas, cumpleaños, bodas y eventos privados. Contáctanos por WhatsApp." width="1536" height="1024" loading="lazy"></a>
-      <a class="slide wa-direct" target="_blank" rel="noopener"><img src="img/trio-solista.jpg" alt="Boleros, rancheras, trova y música del recuerdo para tus eventos. Contáctanos por WhatsApp." width="1199" height="1312" loading="lazy"></a>
+      <a class="slide wa-direct" href="https://wa.me/525528276864" target="_blank" rel="noopener"><img src="img/trio-guitarras.jpg" alt="Trío Roma con sus guitarras: serenatas, cumpleaños, bodas y eventos privados. Contáctanos por WhatsApp." width="1536" height="1024" loading="lazy"></a>
+      <a class="slide wa-direct" href="https://wa.me/525528276864" target="_blank" rel="noopener"><img src="img/trio-solista.jpg" alt="Boleros, rancheras, trova y música del recuerdo para tus eventos. Contáctanos por WhatsApp." width="1199" height="1312" loading="lazy"></a>
       </div>
       <div class="nav">
         <button type="button" class="arrow" id="prev" aria-label="Cartel anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -241,8 +293,8 @@
       </div>
     </div>
     <div class="gallery">
-      <figure><img src="img/patio-1.jpg" alt="Trío musical Trío Roma tocando música en vivo en un patio con luces" loading="lazy"></figure>
-      <figure><img src="img/patio-2.jpg" alt="Trío Roma cantando una serenata en vivo desde un balcón" loading="lazy"></figure>
+      <figure><img src="img/patio-1.jpg" alt="Trío musical Trío Roma tocando música en vivo en un patio con luces" width="1536" height="1536" loading="lazy"></figure>
+      <figure><img src="img/patio-2.jpg" alt="Trío Roma cantando una serenata en vivo desde un balcón" width="1536" height="1152" loading="lazy"></figure>
     </div>
   </section>
 
@@ -285,7 +337,7 @@
       <a href="https://m.me/648121918380718" target="_blank" rel="noopener" aria-label="Messenger">
         <svg viewBox="0 0 24 24"><path d="M12 2C6.4 2 2 6.1 2 11.6c0 2.9 1.2 5.4 3.2 7.1V22l3-1.7c.9.2 1.8.4 2.8.4 5.6 0 10-4.1 10-9.6S17.6 2 12 2zm1 12.9-2.6-2.7-4.9 2.7 5.4-5.7 2.6 2.7 4.9-2.7-5.4 5.7z"/></svg>
       </a>
-      <a id="wa-social" target="_blank" rel="noopener" aria-label="WhatsApp">
+      <a id="wa-social" href="https://wa.me/525528276864" target="_blank" rel="noopener" aria-label="WhatsApp">
         <svg viewBox="0 0 24 24"><use href="#i-wa"/></svg>
       </a>
       <a href="https://www.youtube.com/watch?v=Gs9F0rgJSzE" target="_blank" rel="noopener" aria-label="YouTube">
@@ -328,7 +380,7 @@
         <svg viewBox="0 0 24 24"><use href="#i-tel"/></svg>
         Llamar al 55 2827 6864
       </a>
-      <a class="btn wa wa-direct" target="_blank" rel="noopener">
+      <a class="btn wa wa-direct" href="https://wa.me/525528276864" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24"><use href="#i-wa"/></svg>
         Escribir por WhatsApp
       </a>
