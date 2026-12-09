@@ -356,3 +356,37 @@ footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 5
   justify-self: start; padding: 10px 16px; border: 1.5px solid var(--line); border-radius: 10px;
   background: #fff; color: var(--red-deep); font: 600 16px -apple-system, system-ui, sans-serif; cursor: pointer;
 }
+
+/* Opiniones de clientes */
+.reviews { display: grid; gap: 12px; margin-bottom: 14px; }
+.review { margin: 0; display: grid; gap: 10px; padding: 18px; border-radius: 18px; background: var(--card); box-shadow: var(--shadow); }
+.review .stars { font-size: 20px; letter-spacing: 2px; color: #e3d8c8; }
+.review .stars .on { color: var(--gold); }
+.review blockquote { margin: 0; font-size: 17px; line-height: 1.5; }
+.review figcaption { display: flex; align-items: center; gap: 12px; }
+.review figcaption img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px var(--gold-soft); }
+.review b { display: block; font-size: 16px; }
+.review small { font-size: 15px; color: var(--muted); }
+
+/* Escribir una opinión */
+#opiniones .locate { text-decoration: none; margin-bottom: 14px; }
+.review-form { display: grid; gap: 14px; padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); }
+.review-form > b { font-size: 21px; font-weight: 500; line-height: 1.25; }
+.rate { display: flex; gap: 4px; }
+.rate button {
+  width: 48px; height: 48px; border: 0; background: none; cursor: pointer;
+  font-size: 36px; line-height: 1; color: #e3d8c8; transition: transform .15s, color .15s;
+}
+.rate button.on { color: var(--gold); }
+.rate button:active { transform: scale(.88); }
+.rate-box { display: grid; gap: 4px; padding: 10px 12px; border-radius: 14px; background: var(--gold-soft); }
+.rate button { color: #d9ccb8; }
+.rate-label { font-size: 16px; font-weight: 600; color: var(--red-deep); }
+.rate-label.set { color: var(--text); }
+.rate-label.shake { animation: shake .4s; }
+@keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+/* Media estrella: mitad dorada, mitad gris */
+:is(.rate button, .review .stars span).half {
+  background: linear-gradient(90deg, var(--gold) 50%, #d9ccb8 50%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}

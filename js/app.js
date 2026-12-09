@@ -10,6 +10,15 @@ const FB_ID = "648121918380718";
 // Sin clave usa el buscador gratuito, que casi no conoce números de casa.
 const GOOGLE_KEY = window.GOOGLE_KEY || "";
 
+// Opiniones reales de clientes (lo que les dijeron, con su permiso). Vacío = no se muestra la sección.
+const REVIEWS = [
+  // { name: "Nombre A.", event: "Boda · Neza", stars: 5, text: "Lo que les dijo el cliente.", photo: "img/foto.jpg" (opcional) },
+  {
+    name: "Marco C.", event: "Serenata de cumpleaños", stars: 5, photo: "img/resena-marco.jpg",
+    text: "Me gustó mucho, muy amables y cantaron todas las que les pedí. Muy agradecido: mi novia se la pasó muy bien en su cumpleaños.",
+  },
+];
+
 const SERVICES = [
   {
     name: "Tocada en Estado de México (zona oriente)",
@@ -501,7 +510,9 @@ function message() {
   return [
     "Hola Trío Roma, quiero cotizar:",
     `• Servicio: ${current.name}`,
-    price() === null
+    // Sin dirección no hay distancia: el precio se da al confirmar el lugar
+    !spot && !current.noZones ? null
+    : price() === null
       ? `• Precio: por cotizar (a unos ${km()} km)`
       : `• Precio: ${money(price())}${current.extra || ""} MXN`,
     field("evento") && `• Evento: ${field("evento")}`,
@@ -563,6 +574,87 @@ $("yt").onclick = function () {
       allowfullscreen></iframe>`;
   this.onclick = null;
 };
+
+// ─── Opiniones ─────────────────────────────────────────────────
+
+// 5 estrellas llenas, medias o vacías (acepta 4.5)
+const starSpans = value => [1, 2, 3, 4, 5].map(n => {
+  const s = document.createElement("span");
+  s.textContent = "★";
+  s.className = n <= value ? "on" : n - 0.5 <= value ? "half" : "";
+  return s;
+});
+
+$("reviews").append(...REVIEWS.map(r => {
+  const card = document.createElement("figure");
+  card.className = "review";
+  card.innerHTML = `<div class="stars"></div><blockquote></blockquote><figcaption><img alt="" hidden><span><b></b><small></small></span></figcaption>`;
+  if (r.photo) Object.assign(card.querySelector("img"), { src: r.photo, hidden: false, loading: "lazy" });
+  card.querySelector(".stars").append(...starSpans(r.stars));
+  card.querySelector(".stars").setAttribute("aria-label", `${r.stars} de 5 estrellas`);
+  card.querySelector("blockquote").textContent = `“${r.text}”`;
+  card.querySelector("b").textContent = r.name;
+  card.querySelector("small").textContent = r.event || "";
+  return card;
+}));
+
+// Escribir una opinión: llega por WhatsApp y ustedes la publican en REVIEWS
+let rating = 0; // empieza sin estrellas: que se note que hay que tocarlas
+const RATING_WORDS = ["", "Malo", "Regular", "Bueno", "Muy bueno", "¡Excelente!"];
+
+const starBtns = [1, 2, 3, 4, 5].map(n => {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.textContent = "★";
+  b.setAttribute("role", "radio");
+  b.setAttribute("aria-label", `${n} estrella${n > 1 ? "s" : ""}`);
+  b.onclick = e => {
+    // Mitad izquierda = media estrella (con teclado, completa)
+    const box = b.getBoundingClientRect();
+    rating = e.detail && e.clientX - box.left < box.width / 2 ? n - 0.5 : n;
+    paintStars();
+    reviewLink();
+  };
+  $("rate").append(b);
+  return b;
+});
+
+function paintStars() {
+  starBtns.forEach((b, i) => {
+    b.className = i < Math.floor(rating) ? "on" : i < rating ? "half" : "";
+    b.setAttribute("aria-checked", i + 1 === Math.ceil(rating));
+  });
+  $("rate-label").classList.toggle("set", rating > 0);
+  $("rate-label").textContent = rating
+    ? `${rating} de 5 estrellas · ${RATING_WORDS[Math.ceil(rating)]}`
+    : "👆 Toca las estrellas para calificar";
+}
+
+function reviewLink() {
+  const text = [
+    "Hola Trío Roma, les dejo mi opinión para su página:",
+    rating && `• Calificación: ${"★".repeat(rating) + (rating % 1 ? "½" : "")} (${rating} de 5)`,
+    field("r-name")  && `• Nombre: ${field("r-name")}`,
+    field("r-event") && `• Evento: ${field("r-event")}`,
+    field("r-text")  && `• Opinión: ${field("r-text")}`,
+  ].filter(Boolean).join("\n");
+  $("r-send").href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`;
+}
+
+$("review-form").addEventListener("submit", e => e.preventDefault());
+$("review-form").addEventListener("input", reviewLink);
+
+// Sin estrellas no se envía: se le recuerda calificar
+$("r-send").addEventListener("click", e => {
+  if (rating) return;
+  e.preventDefault();
+  $("rate-label").classList.remove("shake");
+  void $("rate-label").offsetWidth; // reinicia la animación
+  $("rate-label").classList.add("shake");
+  $("rate").scrollIntoView({ behavior: "smooth", block: "center" });
+});
+paintStars();
+reviewLink();
 
 // ─── Vitrina de carteles ───────────────────────────────────────
 
