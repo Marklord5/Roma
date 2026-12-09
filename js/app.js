@@ -105,12 +105,19 @@ function setService(service, btn) {
 }
 
 // Aviso en ventana: los cambios que hace el cotizador solo deben verse, no quedarse escondidos arriba
-function notify(title, text) {
+function notify(title, text, amount) {
   $("aviso-title").textContent = title;
   $("aviso-text").textContent = text;
+  $("aviso-price").hidden = !amount;
+  $("aviso-svc").textContent = current.short;
+  $("aviso-amount").textContent = amount || "";
   if (!$("aviso").open) $("aviso").showModal();
 }
 $("aviso-ok").onclick = () => $("aviso").close();
+$("aviso").onclick = e => { // tocar fuera de la tarjeta también cierra
+  const r = $("aviso").getBoundingClientRect();
+  if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) $("aviso").close();
+};
 
 // El servicio lo decide el lugar del pin, no el botón que tocaron (la serenata se respeta):
 // cerca → CDMX o Edomex según el estado; lejos y fuera de CDMX → foráneo
@@ -124,9 +131,11 @@ function fixZone() {
   setService(SERVICES[i], document.querySelectorAll(".opt")[i]);
   switched = true;
   const p = price();
+  const exact = p !== null && !current.noZones;
   notify("Ajustamos tu cotización",
-    `Tu dirección está en ${REGION_NAME[region]}, a unos ${d} km de nosotros, así que corresponde "${current.short}". `
-    + (p === null || current.noZones ? "El precio te lo damos por WhatsApp." : `Precio: ${money(p)} MXN.`));
+    `Tu evento es en ${REGION_NAME[region]}, ${d < 2 ? "muy cerca de nosotros" : `a unos ${d} km de nosotros`}. `
+    + (exact ? "Este es tu precio:" : `Te dejamos "${current.short}" y el precio te lo damos por WhatsApp.`),
+    exact && money(p) + " MXN");
 }
 
 // Estado donde cae el pin, leído del mapa (no de lo que escribió el cliente)
@@ -553,9 +562,9 @@ function showPrice() {
   $("zone").hidden = current.noZones;
   $("zone").textContent =
     switched && d !== null ? `Ajustado a tu dirección (a unos ${d} km de nosotros): "${current.short}".`
-    : d === null ? "Este es el precio base. Escribe la dirección y te mostramos el precio exacto."
+    : d === null ? "Este es el precio base. Escribe la dirección y te mostramos el precio para tu zona."
     : p === null ? `El lugar queda a unos ${d} km. Mándanos tu solicitud y te damos el precio.`
-    : `Precio exacto para tu dirección (a unos ${d} km de nosotros).`;
+    : `Precio para tu dirección (a unos ${d} km de nosotros).`;
 
   // Cotización completa = ya hay dirección en el mapa. Una vez por servicio y resultado, no en cada tecla.
   const quote = d === null ? null : current.short + "|" + p;
@@ -575,11 +584,7 @@ function message() {
   return [
     "Hola Trío Roma, quiero cotizar:",
     `• Servicio: ${current.name}`,
-    // Sin ubicación confirmada (pin + estado) o si es foráneo no se manda precio: se confirma por mensaje
-    !spot || !region || current.noZones ? null
-    : price() === null
-      ? `• Precio: por cotizar (a unos ${km()} km)`
-      : `• Precio: ${money(price())} MXN`,
+    // Sin precio: puede variar (días festivos, fechas especiales…) y se confirma por mensaje
     field("evento") && `• Evento: ${field("evento")}`,
     fecha           && `• Fecha: ${fecha}`,
     field("hora")   && `• Hora: ${field("hora")}`,

@@ -131,7 +131,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       "isPartOf": { "@id": "https://trio-musical-cdmx.com/#webpage" },
       "mainEntity": [
         { "@type": "Question", "name": "¿Cuánto cuesta un trío musical?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Una serenata entre semana cuesta desde $1,800. Una tocada en el oriente del Estado de México desde $2,500 y en Ciudad de México desde $3,000. El precio exacto depende de la distancia." } },
+          "acceptedAnswer": { "@type": "Answer", "text": "Una serenata entre semana cuesta desde $1,800. Una tocada en el oriente del Estado de México desde $2,500 y en Ciudad de México desde $3,000. El precio depende de la distancia y puede variar en días festivos y fechas especiales." } },
         { "@type": "Question", "name": "¿Qué música toca el trío?",
           "acceptedAnswer": { "@type": "Answer", "text": "Boleros, rancheras, trova, baladas y música del recuerdo. Si quieres una canción en especial, avísanos y la llevamos." } },
         { "@type": "Question", "name": "¿A qué zonas van?",
@@ -195,7 +195,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <div id="svc"></div>
       <div id="price" class="serif"></div>
       <p class="note" id="note"></p>
-      <p class="note" id="zone">Este es el precio base. Escribe la dirección y te mostramos el precio exacto.</p>
+      <p class="note" id="zone">Este es el precio base. Escribe la dirección y te mostramos el precio para tu zona.</p>
+      <p class="note">El precio puede variar en días festivos y fechas especiales (14 de febrero, 10 de mayo, 12 de diciembre, Navidad), por la hora o por el tiempo de servicio. Te confirmamos el precio final por WhatsApp.</p>
 
       <form id="form">
         <p class="eyebrow">Cuéntanos de tu evento</p>
@@ -265,10 +266,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </section>
 
   <!-- Aviso cuando el cotizador cambia algo por su cuenta (servicio o precio) -->
-  <dialog class="aviso" id="aviso">
-    <p class="eyebrow">Aviso</p>
+  <dialog class="aviso" id="aviso" aria-labelledby="aviso-title">
+    <span class="aviso-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg></span>
     <h3 class="serif" id="aviso-title"></h3>
     <p id="aviso-text"></p>
+    <div class="aviso-price" id="aviso-price" hidden><small id="aviso-svc"></small><b class="serif" id="aviso-amount"></b><small class="aviso-fine">Puede variar en días festivos y fechas especiales</small></div>
     <button type="button" class="btn call" id="aviso-ok">Entendido</button>
   </dialog>
 
@@ -326,7 +328,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <h2 class="serif">Preguntas frecuentes</h2>
     </div>
     <div class="faq">
-      <details><summary>¿Cuánto cuesta un trío musical?</summary><p>Una serenata entre semana cuesta desde $1,800. Una tocada en el oriente del Estado de México desde $2,500 y en Ciudad de México desde $3,000. El precio exacto depende de la distancia: <a href="#cotiza">cotízalo aquí</a>.</p></details>
+      <details><summary>¿Cuánto cuesta un trío musical?</summary><p>Una serenata entre semana cuesta desde $1,800. Una tocada en el oriente del Estado de México desde $2,500 y en Ciudad de México desde $3,000. El precio depende de la distancia y puede variar en días festivos y fechas especiales: <a href="#cotiza">cotízalo aquí</a>.</p></details>
       <details><summary>¿Qué música toca el trío?</summary><p>Boleros, rancheras, trova, baladas y música del recuerdo. Si quieres una canción en especial, avísanos y la llevamos.</p></details>
       <details><summary>¿A qué zonas van?</summary><p>Toda la Ciudad de México y el Estado de México: Neza, Chimalhuacán, La Paz, Chalco, Ixtapaluca, Texcoco, Iztapalapa y más. También hacemos eventos foráneos en Puebla, Morelos e Hidalgo.</p></details>
       <details><summary>¿Para qué eventos contratan al trío?</summary><p>Bodas, serenatas, cumpleaños, aniversarios, XV años, misas, funerales y reuniones familiares o de empresa.</p></details>
