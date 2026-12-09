@@ -4,9 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fbf6ee">
-<title>Trío Roma · Cotiza tu evento</title>
-<meta name="description" content="Cotiza al instante al Trío Roma: música de trío en vivo para bodas, cumpleaños, serenatas y todo tipo de eventos en CDMX y Estado de México.">
-<meta property="og:title" content="Trío Roma · Cotiza tu evento">
+<title>Trío Musical en Vivo en CDMX y Edomex · Trío Roma</title>
+<meta name="description" content="Trío musical para bodas, serenatas, cumpleaños, XV años y funerales en CDMX y Estado de México. Música en vivo: boleros, rancheras y trova. Cotiza al instante.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://roma.mcastty.workers.dev/">
+<meta property="og:title" content="Trío Musical en Vivo en CDMX y Edomex · Trío Roma">
 <meta property="og:description" content="Música de trío en vivo para bodas, cumpleaños y serenatas. Cotiza en segundos y escríbenos por WhatsApp.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://roma.mcastty.workers.dev/">
@@ -22,6 +24,72 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css">
 <link rel="stylesheet" href="css/styles.css">
+<!-- Datos para Google: quiénes somos, dónde tocamos, precios y contacto -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": ["MusicGroup", "LocalBusiness"],
+  "@id": "https://roma.mcastty.workers.dev/#trio",
+  "name": "Trío Roma",
+  "alternateName": "Trío Roma · Trío musical en vivo",
+  "description": "Trío musical en vivo para bodas, serenatas, cumpleaños, aniversarios, XV años y funerales en Ciudad de México y Estado de México. Boleros, rancheras, trova y música del recuerdo.",
+  "url": "https://roma.mcastty.workers.dev/",
+  "image": "https://roma.mcastty.workers.dev/img/trio-guitarras.jpg",
+  "logo": "https://roma.mcastty.workers.dev/img/apple-touch-icon.png",
+  "telephone": "+52 55 2827 6864",
+  "priceRange": "$1,800 - $3,000 MXN",
+  "currenciesAccepted": "MXN",
+  "genre": ["Bolero", "Ranchera", "Trova", "Música romántica"],
+  "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Nezahualcóyotl",
+    "addressRegion": "Estado de México",
+    "addressCountry": "MX"
+  },
+  "geo": { "@type": "GeoCoordinates", "latitude": 19.40, "longitude": -99.01 },
+  "areaServed": [
+    { "@type": "City", "name": "Ciudad de México" },
+    { "@type": "State", "name": "Estado de México" },
+    { "@type": "City", "name": "Nezahualcóyotl" },
+    { "@type": "City", "name": "Chimalhuacán" },
+    { "@type": "City", "name": "Los Reyes La Paz" },
+    { "@type": "City", "name": "Chalco" },
+    { "@type": "City", "name": "Ixtapaluca" },
+    { "@type": "City", "name": "Texcoco" },
+    { "@type": "State", "name": "Puebla" },
+    { "@type": "State", "name": "Morelos" },
+    { "@type": "State", "name": "Hidalgo" }
+  ],
+  "sameAs": [
+    "https://www.facebook.com/648121918380718",
+    "https://www.youtube.com/watch?v=Gs9F0rgJSzE"
+  ],
+  "makesOffer": [
+    { "@type": "Offer", "name": "Trío musical en Estado de México (zona oriente)", "price": 2500, "priceCurrency": "MXN" },
+    { "@type": "Offer", "name": "Trío musical en Ciudad de México", "price": 3000, "priceCurrency": "MXN" },
+    { "@type": "Offer", "name": "Serenata entre semana", "price": 1800, "priceCurrency": "MXN" },
+    { "@type": "Offer", "name": "Trío musical para eventos foráneos", "price": 3000, "priceCurrency": "MXN" }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    { "@type": "Question", "name": "¿Cuánto cuesta un trío musical?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Una serenata entre semana cuesta desde $1,800. Una tocada en el oriente del Estado de México desde $2,500 y en Ciudad de México desde $3,000. El precio exacto depende de la distancia." } },
+    { "@type": "Question", "name": "¿Qué música toca el trío?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Boleros, rancheras, trova, baladas y música del recuerdo. Si quieres una canción en especial, avísanos y la llevamos." } },
+    { "@type": "Question", "name": "¿A qué zonas van?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Toda la Ciudad de México y el Estado de México: Neza, Chimalhuacán, La Paz, Chalco, Ixtapaluca, Texcoco, Iztapalapa y más. También hacemos eventos foráneos en Puebla, Morelos e Hidalgo." } },
+    { "@type": "Question", "name": "¿Para qué eventos contratan al trío?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Bodas, serenatas, cumpleaños, aniversarios, XV años, misas, funerales y reuniones familiares o de empresa." } },
+    { "@type": "Question", "name": "¿Cómo aparto la fecha?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Cotiza en esta página y envíanos tu solicitud por WhatsApp al 55 2827 6864. Te confirmamos disponibilidad y precio final." } }
+  ]
+}
+</script>
 </head>
 <body>
 <!-- Logo de WhatsApp (se reutiliza con <use href="#i-wa">) -->
@@ -34,8 +102,8 @@
 <header class="hero">
   <img src="img/portada.jpg" alt="Trío Roma, ilustración de tres músicos con guitarras" width="1536" height="1024" fetchpriority="high">
   <div class="copy">
-    <p class="eyebrow">Música de trío en vivo</p>
-    <h1 class="serif">Para tus momentos especiales</h1>
+    <p class="eyebrow">Trío Roma · CDMX y Edomex</p>
+    <h1 class="serif">Trío musical en vivo para tus momentos especiales</h1>
     <div class="ctas">
       <a class="pill" href="#cotiza">Cotiza en segundos</a>
       <a class="pill glass" href="#video">▶ Ver video</a>
@@ -166,8 +234,8 @@
       </div>
     </div>
     <div class="gallery">
-      <figure><img src="img/patio-1.jpg" alt="Trío Roma tocando en un patio con luces" loading="lazy"></figure>
-      <figure><img src="img/patio-2.jpg" alt="Trío Roma cantando en un balcón" loading="lazy"></figure>
+      <figure><img src="img/patio-1.jpg" alt="Trío musical Trío Roma tocando música en vivo en un patio con luces" loading="lazy"></figure>
+      <figure><img src="img/patio-2.jpg" alt="Trío Roma cantando una serenata en vivo desde un balcón" loading="lazy"></figure>
     </div>
   </section>
 
@@ -177,11 +245,25 @@
       <h2 class="serif">¿Por qué Trío Roma?</h2>
     </div>
     <ul class="info">
-      <li><span>♪</span>Música de trío romántica, en vivo.</li>
-      <li><span>♥</span>Todo tipo de eventos: bodas, cumpleaños, funerales y más.</li>
+      <li><span>♪</span>Trío musical romántico con música en vivo: boleros, rancheras, trova y música del recuerdo.</li>
+      <li><span>♥</span>Todo tipo de eventos: bodas, serenatas, cumpleaños, XV años, aniversarios y funerales.</li>
       <li><span>★</span>¿Quieres un tema en especial? Avísanos y lo llevamos a tu evento.</li>
-      <li><span>⌖</span>Ciudad de México y Estado de México. Eventos foráneos.</li>
+      <li><span>⌖</span>Toda la Ciudad de México y el Estado de México: Neza, Chimalhuacán, La Paz, Chalco, Ixtapaluca, Texcoco, Iztapalapa y más. También eventos foráneos en Puebla, Morelos e Hidalgo.</li>
     </ul>
+  </section>
+
+  <section class="reveal" id="preguntas">
+    <div class="head">
+      <p class="eyebrow">Preguntas</p>
+      <h2 class="serif">Preguntas frecuentes</h2>
+    </div>
+    <div class="faq">
+      <details><summary>¿Cuánto cuesta un trío musical?</summary><p>Una serenata entre semana cuesta desde $1,800. Una tocada en el oriente del Estado de México desde $2,500 y en Ciudad de México desde $3,000. El precio exacto depende de la distancia: <a href="#cotiza">cotízalo aquí</a>.</p></details>
+      <details><summary>¿Qué música toca el trío?</summary><p>Boleros, rancheras, trova, baladas y música del recuerdo. Si quieres una canción en especial, avísanos y la llevamos.</p></details>
+      <details><summary>¿A qué zonas van?</summary><p>Toda la Ciudad de México y el Estado de México: Neza, Chimalhuacán, La Paz, Chalco, Ixtapaluca, Texcoco, Iztapalapa y más. También hacemos eventos foráneos en Puebla, Morelos e Hidalgo.</p></details>
+      <details><summary>¿Para qué eventos contratan al trío?</summary><p>Bodas, serenatas, cumpleaños, aniversarios, XV años, misas, funerales y reuniones familiares o de empresa.</p></details>
+      <details><summary>¿Cómo aparto la fecha?</summary><p>Cotiza en esta página y envíanos tu solicitud por WhatsApp al 55 2827 6864. Te confirmamos disponibilidad y precio final.</p></details>
+    </div>
   </section>
 
   <section class="reveal">
@@ -243,10 +325,14 @@
         <svg viewBox="0 0 24 24"><use href="#i-wa"/></svg>
         Escribir por WhatsApp
       </a>
+      <button type="button" class="locate" id="share">
+        <svg viewBox="0 0 24 24"><path d="M18 16a3 3 0 0 0-2.2 1l-7-4a3 3 0 0 0 0-2l7-4A3 3 0 1 0 15 5l-7 4a3 3 0 1 0 0 6l7 4a3 3 0 1 0 3-3z"/></svg>
+        <span id="share-text">Compartir con alguien</span>
+      </button>
     </div>
   </section>
 
-  <footer>Trío Roma · Precios en pesos mexicanos (MXN)</footer>
+  <footer>Trío Roma · Trío musical y música en vivo en CDMX y Estado de México · Precios en pesos mexicanos (MXN)</footer>
 </main>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>

@@ -561,6 +561,24 @@ $("wa-social").href = `https://wa.me/${WHATSAPP}`;
 document.querySelectorAll(".wa-direct").forEach(a =>
   a.href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent("Hola Trío Roma, quiero información para un evento.")}`);
 
+// Compartir la página: menú del teléfono o, si no hay, copiar el link
+const SITE = "https://roma.mcastty.workers.dev/";
+
+$("share").onclick = async () => {
+  const data = { title: "Trío Roma", text: "Mira este trío para tu evento 🎸", url: SITE };
+  if (navigator.share) {
+    try { await navigator.share(data); } catch {} // cerró el menú: no pasa nada
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(SITE);
+    $("share-text").textContent = "✓ Link copiado, pégalo donde quieras";
+  } catch {
+    $("share-text").textContent = SITE; // ni copiar se pudo: se lo mostramos
+  }
+  setTimeout(() => $("share-text").textContent = "Compartir con alguien", 4000);
+};
+
 // ─── Video (carga YouTube solo al tocarlo) ─────────────────────
 
 $("yt").onclick = function () {
