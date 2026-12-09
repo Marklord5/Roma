@@ -77,7 +77,7 @@ function measure(event, params = {}) {
   try { (window.dataLayer = window.dataLayer || []).push({ event, ...params }); } catch {}
 }
 
-let current, quoteStarted, lastQuote;
+let current, quoteStarted, lastQuote, switched;
 
 // ─── Opciones de servicio ──────────────────────────────────────
 
@@ -95,17 +95,29 @@ SERVICES.forEach(service => {
   $("options").append(btn);
 });
 
-function select(service, btn) {
+function setService(service, btn) {
   current = service;
-  if (!quoteStarted) measure("quote_start", { service: service.short });
-  quoteStarted = true;
-
   document.querySelectorAll(".opt")
     .forEach(o => o.setAttribute("aria-pressed", o === btn));
-
   $("svc").textContent = service.name;
   $("note").textContent = service.note || "";
   $("note").hidden = !service.note;
+}
+
+// Eligió foráneo pero el lugar está cerca: lo pasamos solo a CDMX o a Edomex según la dirección
+function fixForaneo() {
+  const d = km();
+  if (!current.noZones || d === null || d > ZONES.at(-1).upTo || !field("lugar")) return;
+  const i = /ciudad de m[eé]xico|cdmx|d\.\s?f\./i.test(field("lugar")) ? 1 : 0;
+  setService(SERVICES[i], document.querySelectorAll(".opt")[i]);
+  switched = true;
+}
+
+function select(service, btn) {
+  setService(service, btn);
+  switched = false;
+  if (!quoteStarted) measure("quote_start", { service: service.short });
+  quoteStarted = true;
 
   const result = $("result");
   result.hidden = false;
@@ -504,7 +516,8 @@ function showPrice() {
 
   $("zone").hidden = current.noZones;
   $("zone").textContent =
-    d === null ? "Este es el precio base. Escribe la dirección y te mostramos el precio exacto."
+    switched && d !== null ? `Tu dirección está cerca (a unos ${d} km), no es foránea: te mostramos el precio de "${current.short}".`
+    : d === null ? "Este es el precio base. Escribe la dirección y te mostramos el precio exacto."
     : p === null ? `El lugar queda a unos ${d} km. Mándanos tu solicitud y te damos el precio.`
     : `Precio exacto para tu dirección (a unos ${d} km de nosotros).`;
 
@@ -524,11 +537,11 @@ function message() {
   return [
     "Hola Trío Roma, quiero cotizar:",
     `• Servicio: ${current.name}`,
-    // Sin ubicación no se manda precio: se da al confirmar el lugar
-    !spot ? null
+    // Sin ubicación o si es foráneo no se manda precio: se confirma por mensaje
+    !spot || current.noZones ? null
     : price() === null
       ? `• Precio: por cotizar (a unos ${km()} km)`
-      : `• Precio: ${current.noZones ? "desde " : ""}${money(price())} MXN`,
+      : `• Precio: ${money(price())} MXN`,
     field("evento") && `• Evento: ${field("evento")}`,
     fecha           && `• Fecha: ${fecha}`,
     field("hora")   && `• Hora: ${field("hora")}`,
@@ -540,6 +553,7 @@ function message() {
 
 function update() {
   if (!current) return;
+  fixForaneo();
   showPrice();
 
   const day = field("fecha") && toDate(field("fecha")).getDay();
