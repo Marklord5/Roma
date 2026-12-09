@@ -27,10 +27,10 @@ const SERVICES = [
   {
     name: "Tocada foránea (fuera del área metropolitana)",
     short: "Eventos foráneos",
-    sub: "Puebla, Morelos, Hidalgo y alrededores · más viáticos",
+    sub: "Puebla, Morelos, Hidalgo y alrededores · más gasolina y casetas",
     price: 3000,
-    extra: " + viáticos",
-    note: "Los viáticos (gasolina) se acuerdan aparte según la distancia.",
+    extra: " + gasolina",
+    note: "La gasolina y casetas se acuerdan aparte, según la distancia.",
     center: [19.4326, -99.1332],
     zoom: 8,
     noZones: true, // ya cobra viáticos aparte
@@ -99,14 +99,14 @@ function select(service, btn) {
 
   showMap(service.center, service.zoom || 12);
   update();
-  result.scrollIntoView({ block: "start" });
+  result.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 // ─── Fecha y hora (flatpickr) ──────────────────────────────────
 
 if (window.flatpickr) {
   flatpickr.localize(flatpickr.l10ns.es);
-  $("fecha").type = $("hora").type = "text";
+  $("fecha").type = "text";
 
   flatpickr("#fecha", {
     altInput: true,
@@ -117,17 +117,12 @@ if (window.flatpickr) {
     disableMobile: true,
     onChange: update,
   });
+}
 
-  flatpickr("#hora", {
-    enableTime: true,
-    noCalendar: true,
-    dateFormat: "h:i K",
-    time_24hr: false, // el idioma español trae 24 h; lo dejamos igual que el campo: 6:00 PM
-    minuteIncrement: 15,
-    defaultHour: 18,
-    disableMobile: true,
-    onChange: update,
-  });
+// Hora: lista normal (en el teléfono sale la ruedita, sin teclado). Cada 30 min, desde las 8 AM.
+for (let i = 16; i < 64; i++) {
+  const h = Math.floor(i / 2) % 24, m = i % 2 ? "30" : "00";
+  $("hora").add(new Option(`${h % 12 || 12}:${m} ${h < 12 ? "AM" : "PM"}`));
 }
 
 // ─── Ubicación: buscador + mapa para confirmar ─────────────────
@@ -213,7 +208,7 @@ $("locate").onclick = () => {
   if (!navigator.geolocation) return hint("Tu teléfono no permite compartir la ubicación.");
   hint("Buscando tu ubicación…");
   navigator.geolocation.getCurrentPosition(
-    p => { autoLabel = true; goTo(p.coords.latitude, p.coords.longitude); },
+    p => { autoLabel = !field("lugar"); goTo(p.coords.latitude, p.coords.longitude); },
     () => hint("No pudimos obtener tu ubicación. Mejor escribe la dirección."),
   );
 };
@@ -223,7 +218,7 @@ $("pick-map").onclick = () => {
   if (!map) return;
   $("map-box").hidden = false;
   map.invalidateSize();
-  autoLabel = true;
+  autoLabel = !field("lugar");
   userMoved = false; // no escribas nada hasta que el cliente lo mueva
   if (!spot) map.setView(map.getCenter(), 15);
   hint("Mueve el mapa con el dedo hasta que el pin quede en el lugar del evento.");
@@ -424,6 +419,7 @@ function closeList() {
 
 async function pick(i) {
   const place = results[i];
+  $("lugar").blur(); // cierra el teclado y evita que se desfase con el texto nuevo
   $("lugar").value = place.label;
   autoLabel = false; // la eligió el cliente: no la cambies al mover el pin
   closeList();
@@ -475,15 +471,15 @@ function price() {
 
 function showPrice() {
   const p = price(), d = km();
-  $("price").innerHTML = p === null ? "Por cotizar"
+  $("price").innerHTML = p === null ? "Te damos el precio por WhatsApp"
     : (d === null && !current.noZones ? "<small>desde </small>" : "")
       + money(p) + (current.extra ? `<small>${current.extra}</small>` : "");
 
   $("zone").hidden = current.noZones;
   $("zone").textContent =
-    d === null ? "El precio final depende de la distancia: escribe la dirección abajo."
+    d === null ? "Este es el precio base. Escribe la dirección y te mostramos el precio exacto."
     : p === null ? `El lugar queda a unos ${d} km. Mándanos tu solicitud y te damos el precio.`
-    : `Precio para un lugar a unos ${d} km de Nezahualcóyotl.`;
+    : `Precio exacto para tu dirección (a unos ${d} km de nosotros).`;
 }
 
 function message() {
@@ -513,10 +509,7 @@ function update() {
   const day = field("fecha") && toDate(field("fecha")).getDay();
   const isWeekend = day === 0 || day === 6;
   $("weekend").hidden = !(current.serenata && isWeekend);
-
-  if (WHATSAPP) {
-    $("wa").href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(message())}`;
-  }
+  $("wa").href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(message())}`;
 }
 
 // ─── Formulario y contacto ─────────────────────────────────────
@@ -524,21 +517,28 @@ function update() {
 $("form").addEventListener("submit", e => e.preventDefault());
 $("form").addEventListener("input", update);
 
+// Messenger no deja mandar el texto escrito: lo copiamos y explicamos cómo pegarlo
+$("fb-open").href = `https://m.me/${FB_ID}`;
+
 $("fb").onclick = async () => {
+  const text = message();
+  $("fb-steps").hidden = false;
   try {
-    await navigator.clipboard.writeText(message());
-    $("copied").hidden = false;
-  } catch {}
-  window.open(`https://m.me/${FB_ID}`, "_blank", "noopener");
+    await navigator.clipboard.writeText(text);
+    $("fb-copy").textContent = "✓ Ya copiamos tu solicitud.";
+    $("fb-text").hidden = true;
+  } catch {
+    // No se pudo copiar solo: se lo mostramos para que lo copie
+    $("fb-copy").textContent = "Deja el dedo apretado sobre el texto de abajo y elige Copiar.";
+    $("fb-text").value = text;
+    $("fb-text").hidden = false;
+  }
+  $("fb-steps").scrollIntoView({ behavior: "smooth", block: "center" });
 };
 
-if (WHATSAPP) {
-  $("wa-social").href = `https://wa.me/${WHATSAPP}`;
-} else {
-  $("wa").classList.add("off");
-  $("wa").querySelector("span").textContent = "WhatsApp (próximamente)";
-  $("wa-social").hidden = true;
-}
+$("wa-social").href = `https://wa.me/${WHATSAPP}`;
+document.querySelectorAll(".wa-direct").forEach(a =>
+  a.href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent("Hola Trío Roma, quiero información para un evento.")}`);
 
 // ─── Video (carga YouTube solo al tocarlo) ─────────────────────
 

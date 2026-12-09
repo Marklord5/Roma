@@ -15,7 +15,7 @@
 </head>
 <body>
 <!-- Logo de WhatsApp (se reutiliza con <use href="#i-wa">) -->
-<svg hidden><symbol id="i-wa" viewBox="0 0 24 24"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.08-.3-.15-1.26-.47-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.91-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.07.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.7.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2-1.42.25-.7.25-1.29.18-1.41-.08-.13-.27-.2-.57-.35m-5.42 7.4h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.88 9.88m8.41-18.3A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.89c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.88 11.88 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.89a11.82 11.82 0 0 0-3.48-8.41z"/></symbol></svg>
+<svg hidden><symbol id="i-wa" viewBox="0 0 24 24"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.08-.3-.15-1.26-.47-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.91-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.07.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.7.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2-1.42.25-.7.25-1.29.18-1.41-.08-.13-.27-.2-.57-.35m-5.42 7.4h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.88 9.88m8.41-18.3A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.89c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.88 11.88 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.89a11.82 11.82 0 0 0-3.48-8.41z"/></symbol><symbol id="i-tel" viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z"/></symbol></svg>
 <nav class="bar" id="bar">
   <b class="serif">Trío Roma</b>
   <a class="pill" href="#cotiza">Cotizar</a>
@@ -30,7 +30,18 @@
       <a class="pill" href="#cotiza">Cotiza en segundos</a>
       <a class="pill glass" href="#video">▶ Ver video</a>
     </div>
-    <div class="chips"><span>Bodas</span><span>Cumpleaños</span><span>Serenatas</span><span>Aniversarios</span><span>Funerales</span></div>
+    <p class="events">Tocamos en bodas, cumpleaños, serenatas, aniversarios y funerales.</p>
+    <div class="contact">
+      <p>¿Prefieres hablar con nosotros?</p>
+      <a class="btn wa wa-direct" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24"><use href="#i-wa"/></svg>
+        Escribir por WhatsApp
+      </a>
+      <a class="btn call" href="tel:+525528276864">
+        <svg viewBox="0 0 24 24"><use href="#i-tel"/></svg>
+        Llamar al 55 2827 6864
+      </a>
+    </div>
   </div>
 </header>
 
@@ -47,11 +58,10 @@
       <div id="svc"></div>
       <div id="price" class="serif"></div>
       <p class="note" id="note"></p>
-      <p class="note" id="zone">El precio final depende de la distancia: escribe la dirección abajo.</p>
-      <p class="note warn" id="weekend" hidden>La serenata a este precio es solo de lunes a viernes. Para fin de semana, consúltanos.</p>
+      <p class="note" id="zone">Este es el precio base. Escribe la dirección y te mostramos el precio exacto.</p>
 
       <form id="form">
-        <p class="eyebrow">Tu solicitud · opcional</p>
+        <p class="eyebrow">Cuéntanos de tu evento</p>
         <label>Tipo de evento
           <select id="evento">
             <option value="">Selecciona…</option>
@@ -61,13 +71,14 @@
         </label>
         <div class="row">
           <label>Fecha <input type="date" id="fecha" placeholder="Elige el día"></label>
-          <label>Hora <input type="time" id="hora" class="pick clock" placeholder="Elige la hora"></label>
+          <label>Hora <select id="hora" class="pick clock"><option value="">Elige la hora</option></select></label>
         </div>
+        <p class="note warn" id="weekend" hidden>La serenata a este precio es solo de lunes a viernes. Para fin de semana, consúltanos.</p>
 
         <div class="field">
           <label for="lugar">Dirección del evento</label>
           <div class="search">
-            <input id="lugar" placeholder="Ej. Calle Acequia 12, Neza" autocomplete="off"
+            <input id="lugar" placeholder="Ej. Calle Acequia 12, Neza" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"
               role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sugerencias">
             <ul id="sugerencias" role="listbox" hidden></ul>
           </div>
@@ -77,11 +88,11 @@
         <div class="field">
           <button type="button" class="locate map-only" id="locate">
             <svg viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm9 3h-2.1A7 7 0 0 0 13 5.1V3h-2v2.1A7 7 0 0 0 5.1 11H3v2h2.1a7 7 0 0 0 5.9 5.9V21h2v-2.1a7 7 0 0 0 5.9-5.9H21v-2zm-9 6a5 5 0 1 1 0-10 5 5 0 0 1 0 10z"/></svg>
-            Estoy en el lugar del evento
+            Usar mi ubicación (si ya estás en el lugar)
           </button>
           <button type="button" class="locate map-only" id="pick-map">
             <svg viewBox="0 0 24 24"><path d="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z"/></svg>
-            Marcar en el mapa
+            No encuentro la dirección: buscar en el mapa
           </button>
           <div class="map-box map-only" id="map-box" hidden>
             <div id="map"></div>
@@ -94,11 +105,20 @@
           <svg viewBox="0 0 24 24"><use href="#i-wa"/></svg>
           <span>Enviar solicitud por WhatsApp</span>
         </a>
+        <p class="hint">Se abrirá WhatsApp con tu mensaje ya escrito. Solo toca el botón de enviar.</p>
         <button type="button" class="btn fb" id="fb">
           <svg viewBox="0 0 24 24"><path d="M12 2C6.4 2 2 6.1 2 11.6c0 2.9 1.2 5.4 3.2 7.1V22l3-1.7c.9.2 1.8.4 2.8.4 5.6 0 10-4.1 10-9.6S17.6 2 12 2zm1 12.9-2.6-2.7-4.9 2.7 5.4-5.7 2.6 2.7 4.9-2.7-5.4 5.7z"/></svg>
-          Enviar solicitud por Facebook
+          Prefiero Messenger
         </button>
-        <p id="copied" hidden>Copiamos tu solicitud. Pégala en el chat de Messenger que se abrió.</p>
+        <div class="fb-steps" id="fb-steps" hidden>
+          <p><b>En Messenger hay que pegar el mensaje.</b> Son 2 pasos:</p>
+          <ol>
+            <li id="fb-copy">✓ Ya copiamos tu solicitud.</li>
+            <li>Toca el botón azul. En el chat, deja el dedo apretado donde se escribe y elige <b>Pegar</b>. Luego envíalo.</li>
+          </ol>
+          <textarea id="fb-text" rows="5" readonly hidden></textarea>
+          <a class="btn fb" id="fb-open" target="_blank" rel="noopener">Abrir Messenger</a>
+        </div>
       </form>
     </div>
   </section>
@@ -134,7 +154,7 @@
       <li><span>♪</span>Música de trío romántica, en vivo.</li>
       <li><span>♥</span>Todo tipo de eventos: bodas, cumpleaños, funerales y más.</li>
       <li><span>★</span>¿Quieres un tema en especial? Avísanos y lo llevamos a tu evento.</li>
-      <li><span>⌖</span>Ciudad de México y Estado de México. Eventos foráneos con viáticos.</li>
+      <li><span>⌖</span>Ciudad de México y Estado de México. Eventos foráneos (más gasolina).</li>
     </ul>
   </section>
 
@@ -155,6 +175,23 @@
       </a>
       <a href="https://www.youtube.com/watch?v=Gs9F0rgJSzE" target="_blank" rel="noopener" aria-label="YouTube">
         <svg viewBox="0 0 24 24"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.8 15V9l5.8 3-5.8 3z"/></svg>
+      </a>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <div class="head">
+      <p class="eyebrow">Contacto</p>
+      <h2 class="serif">¿Tienes dudas? Llámanos</h2>
+    </div>
+    <div class="contact">
+      <a class="btn call" href="tel:+525528276864">
+        <svg viewBox="0 0 24 24"><use href="#i-tel"/></svg>
+        Llamar al 55 2827 6864
+      </a>
+      <a class="btn wa wa-direct" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24"><use href="#i-wa"/></svg>
+        Escribir por WhatsApp
       </a>
     </div>
   </section>
