@@ -276,6 +276,31 @@ form #lugar {
 }
 .yt:hover .play { transform: scale(1.08); }
 .play svg { width: 30px; height: 30px; fill: currentColor; margin-left: 4px; }
+/* Vitrina de carteles: se desliza uno a la vez */
+.showcase { margin: 0 -16px 14px; padding: 22px 0 12px; background: radial-gradient(90% 70% at 50% 0%, #2a1d22, #0d0b12); }
+.track {
+  position: relative; align-items: center;
+  display: flex; gap: 12px; padding: 0 16px 18px; overflow-x: auto; scroll-snap-type: x mandatory;
+  scroll-padding: 0 16px; scrollbar-width: none; overscroll-behavior-x: contain;
+}
+.track::-webkit-scrollbar { display: none; }
+.slide { flex: none; scroll-snap-align: center; }
+.slide img { display: block; height: min(58vw, 320px); width: auto; border-radius: 14px; box-shadow: 0 12px 30px rgba(0, 0, 0, .5); }
+.nav { display: flex; align-items: center; justify-content: space-between; padding: 0 16px; }
+.dots { display: flex; justify-content: center; }
+.arrow {
+  display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; cursor: pointer;
+  border: 1px solid rgba(224, 181, 98, .45); background: rgba(255, 255, 255, .06);
+}
+.arrow svg { width: 24px; height: 24px; fill: none; stroke: #e0b562; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.arrow:active { transform: scale(.94); }
+.dots button { width: 40px; height: 40px; border: 0; background: none; cursor: pointer; }
+.dots button::after {
+  content: ""; display: block; width: 8px; height: 8px; margin: auto; border-radius: 99px;
+  background: rgba(246, 234, 211, .35); transition: width .3s var(--ease), background .3s;
+}
+.dots button[aria-current="true"]::after { width: 24px; background: var(--gold); }
+
 .gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .gallery figure { margin: 0; border-radius: 18px; overflow: hidden; box-shadow: var(--shadow); }
 .gallery img { width: 100%; aspect-ratio: 4/5; object-fit: cover; display: block; transition: transform .8s var(--ease); }

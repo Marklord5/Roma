@@ -564,6 +564,51 @@ $("yt").onclick = function () {
   this.onclick = null;
 };
 
+// ─── Vitrina de carteles ───────────────────────────────────────
+
+const track = $("track");
+const slides = [...document.querySelectorAll(".slide")];
+let shown = 0, pausedUntil = 0;
+
+// Centra el cartel i (da la vuelta al llegar al final)
+function showSlide(i) {
+  const slide = slides[(i + slides.length) % slides.length];
+  track.scrollTo({ left: slide.offsetLeft - (track.clientWidth - slide.offsetWidth) / 2, behavior: "smooth" });
+}
+
+// Si la persona lo mueve, el automático espera un rato
+const pause = () => pausedUntil = Date.now() + 8000;
+
+const dots = slides.map((slide, i) => {
+  const dot = document.createElement("button");
+  dot.type = "button";
+  dot.setAttribute("aria-label", `Ver cartel ${i + 1}`);
+  dot.onclick = () => { pause(); showSlide(i); };
+  $("dots").append(dot);
+  return dot;
+});
+
+dots[0]?.setAttribute("aria-current", true);
+
+$("prev").onclick = () => { pause(); showSlide(shown - 1); };
+$("next").onclick = () => { pause(); showSlide(shown + 1); };
+track.addEventListener("touchstart", pause, { passive: true });
+
+// Marca el puntito del cartel que se está viendo
+const slideObserver = new IntersectionObserver(entries => entries.forEach(e => {
+  if (!e.isIntersecting) return;
+  shown = slides.indexOf(e.target);
+  dots.forEach((d, i) => d.setAttribute("aria-current", i === shown));
+}), { root: track, threshold: 0.6 });
+slides.forEach(s => slideObserver.observe(s));
+
+// Avanza solo cada 4 s, solo cuando la vitrina está en pantalla
+let showcaseVisible = false;
+new IntersectionObserver(([e]) => showcaseVisible = e.isIntersecting).observe(track);
+setInterval(() => {
+  if (showcaseVisible && Date.now() > pausedUntil && !matchMedia("(prefers-reduced-motion: reduce)").matches) showSlide(shown + 1);
+}, 4000);
+
 // ─── Efectos de scroll ─────────────────────────────────────────
 
 // Barra superior al pasar la portada
