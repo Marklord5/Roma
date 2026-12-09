@@ -562,7 +562,7 @@ document.querySelectorAll(".wa-direct").forEach(a =>
   a.href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent("Hola Trío Roma, quiero información para un evento.")}`);
 
 // Compartir la página: menú del teléfono o, si no hay, copiar el link
-const SITE = "https://roma.mcastty.workers.dev/";
+const SITE = "https://trio-musical-cdmx.com/";
 
 $("share").onclick = async () => {
   const data = { title: "Trío Roma", text: "Mira este trío para tu evento 🎸", url: SITE };
