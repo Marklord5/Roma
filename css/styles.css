@@ -12,7 +12,7 @@
   --shadow-hi: 0 2px 4px rgba(70, 35, 20, .06), 0 18px 40px rgba(70, 35, 20, .12);
   --ease: cubic-bezier(.2, .8, .2, 1);
 }
-* { box-sizing: border-box; margin: 0; }
+* { box-sizing: border-box; margin: 0; touch-action: manipulation; } /* sin zoom por doble toque */
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body {
   background: radial-gradient(120% 60% at 50% 0%, #f3e3c4 0%, var(--bg) 55%) no-repeat, var(--bg);
