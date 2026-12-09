@@ -104,13 +104,45 @@ function setService(service, btn) {
   $("note").hidden = !service.note;
 }
 
-// Eligió foráneo pero el lugar está cerca: lo pasamos solo a CDMX o a Edomex según la dirección
-function fixForaneo() {
+// Aviso en ventana: los cambios que hace el cotizador solo deben verse, no quedarse escondidos arriba
+function notify(title, text) {
+  $("aviso-title").textContent = title;
+  $("aviso-text").textContent = text;
+  if (!$("aviso").open) $("aviso").showModal();
+}
+$("aviso-ok").onclick = () => $("aviso").close();
+
+// El servicio lo decide el lugar del pin, no el botón que tocaron (la serenata se respeta):
+// cerca → CDMX o Edomex según el estado; lejos y fuera de CDMX → foráneo
+function fixZone() {
   const d = km();
-  if (!current.noZones || d === null || d > ZONES.at(-1).upTo || !field("lugar")) return;
-  const i = /ciudad de m[eé]xico|cdmx|d\.\s?f\./i.test(field("lugar")) ? 1 : 0;
+  if (!region || d === null || current.serenata) return;
+  const near = d <= ZONES.at(-1).upTo;
+  const i = near ? (region === "cdmx" ? 1 : 0) : region === "cdmx" ? 1 : 2;
+  if (current === SERVICES[i]) return;
+
   setService(SERVICES[i], document.querySelectorAll(".opt")[i]);
   switched = true;
+  const p = price();
+  notify("Ajustamos tu cotización",
+    `Tu dirección está en ${REGION_NAME[region]}, a unos ${d} km de nosotros, así que corresponde "${current.short}". `
+    + (p === null || current.noZones ? "El precio te lo damos por WhatsApp." : `Precio: ${money(p)} MXN.`));
+}
+
+// Estado donde cae el pin, leído del mapa (no de lo que escribió el cliente)
+const REGION_NAME = { cdmx: "la Ciudad de México", edomex: "el Estado de México", otro: "otro estado" };
+let region, regionId = 0;
+
+async function findRegion(lat, lng) {
+  const id = ++regionId;
+  region = null;
+  try {
+    const text = await addressAt(lat, lng);
+    if (id !== regionId) return; // el pin ya se movió
+    region = /ciudad de m[eé]xico|cdmx|distrito federal/i.test(text) ? "cdmx"
+      : /m[eé]x\.?$|estado de m[eé]xico|m[eé]xico$/i.test(text) ? "edomex" : "otro";
+    update();
+  } catch {} // sin respuesta del mapa: se queda el servicio que eligió
 }
 
 function select(service, btn) {
@@ -197,6 +229,7 @@ function onMapMove() {
 
   const { lat, lng } = map.getCenter();
   spot = [lat.toFixed(5), lng.toFixed(5)];
+  findRegion(lat, lng);
   update();
 
   // Solo escribe la dirección sola si el cliente no la eligió de la lista
@@ -249,7 +282,8 @@ function setNoAddress(on) {
   noAddress = on;
   clearTimeout(geoTimer);
   closeList();
-  spot = null;
+  spot = region = null;
+  regionId++;
   $("lugar").value = "";
   $("map-box").hidden = true;
   $("addr-box").hidden = $("no-addr").hidden = on;
@@ -261,6 +295,7 @@ function setNoAddress(on) {
 
 $("no-addr").onclick = () => setNoAddress(true);
 $("addr-back").onclick = () => setNoAddress(false);
+$("clear").onclick = () => setNoAddress(false); // borra la dirección y el pin para volver a escribirla
 
 // ─── Sugerencias mientras escribe ──────────────────────────────
 // Con GOOGLE_KEY usa Google (conoce números de casa y salones).
@@ -273,6 +308,7 @@ const PIN_ICON = `<svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13
 
 $("lugar").addEventListener("input", () => {
   autoLabel = false;
+  $("clear").hidden = !field("lugar");
   clearTimeout(suggestTimer);
   suggestTimer = setTimeout(suggest, 300);
 });
@@ -516,7 +552,7 @@ function showPrice() {
 
   $("zone").hidden = current.noZones;
   $("zone").textContent =
-    switched && d !== null ? `Tu dirección está cerca (a unos ${d} km), no es foránea: te mostramos el precio de "${current.short}".`
+    switched && d !== null ? `Ajustado a tu dirección (a unos ${d} km de nosotros): "${current.short}".`
     : d === null ? "Este es el precio base. Escribe la dirección y te mostramos el precio exacto."
     : p === null ? `El lugar queda a unos ${d} km. Mándanos tu solicitud y te damos el precio.`
     : `Precio exacto para tu dirección (a unos ${d} km de nosotros).`;
@@ -525,6 +561,8 @@ function showPrice() {
   const quote = d === null ? null : current.short + "|" + p;
   if (quote && quote !== lastQuote) {
     measure("quote_completed", { service: current.short, quote_type: p === null || current.noZones ? "por_mensaje" : "precio_exacto" });
+    if (p === null) notify("Te damos el precio por WhatsApp",
+      `Tu evento queda a unos ${d} km de nosotros. Mándanos tu solicitud y te decimos el precio.`);
   }
   lastQuote = quote;
 }
@@ -537,8 +575,8 @@ function message() {
   return [
     "Hola Trío Roma, quiero cotizar:",
     `• Servicio: ${current.name}`,
-    // Sin ubicación o si es foráneo no se manda precio: se confirma por mensaje
-    !spot || current.noZones ? null
+    // Sin ubicación confirmada (pin + estado) o si es foráneo no se manda precio: se confirma por mensaje
+    !spot || !region || current.noZones ? null
     : price() === null
       ? `• Precio: por cotizar (a unos ${km()} km)`
       : `• Precio: ${money(price())} MXN`,
@@ -552,8 +590,9 @@ function message() {
 }
 
 function update() {
+  $("clear").hidden = !field("lugar");
   if (!current) return;
-  fixForaneo();
+  fixZone();
   showPrice();
 
   const day = field("fecha") && toDate(field("fecha")).getDay();

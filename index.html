@@ -218,6 +218,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             <div class="search">
               <input id="lugar" placeholder="Ej. Calle Acequia 12, Neza" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"
                 role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sugerencias">
+              <button type="button" class="clear" id="clear" aria-label="Borrar dirección" hidden>×</button>
               <ul id="sugerencias" role="listbox" hidden></ul>
             </div>
             <p class="hint" id="map-hint">Calle y número, o nombre del salón.</p>
@@ -262,6 +263,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       </form>
     </div>
   </section>
+
+  <!-- Aviso cuando el cotizador cambia algo por su cuenta (servicio o precio) -->
+  <dialog class="aviso" id="aviso">
+    <p class="eyebrow">Aviso</p>
+    <h3 class="serif" id="aviso-title"></h3>
+    <p id="aviso-text"></p>
+    <button type="button" class="btn call" id="aviso-ok">Entendido</button>
+  </dialog>
 
   <section class="reveal" id="video">
     <div class="head">
