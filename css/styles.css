@@ -212,8 +212,9 @@ form #lugar {
 }
 #sugerencias b { font-size: 16px; font-weight: 600; color: var(--text); }
 #sugerencias small { font-size: 14px; color: var(--muted); font-weight: 400; }
-#sugerencias .empty { cursor: default; font-size: 14px; color: var(--muted); font-weight: 400; }
-#sugerencias .empty:hover { background: none; }
+#sugerencias .empty { display: grid; gap: 4px; background: var(--gold-soft); }
+#sugerencias .empty :is(b, small) { white-space: normal; }
+#sugerencias .empty small { font-size: 15px; }
 #sugerencias .powered { display: block; cursor: default; padding: 6px 10px 2px; font-size: 11px; color: var(--muted); text-align: right; font-weight: 400; }
 #sugerencias .powered:hover { background: none; }
 .map-box {
@@ -315,3 +316,18 @@ footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 5
   html { scroll-behavior: auto; }
 }
 .leaflet-touch .leaflet-bar a { width: 44px; height: 44px; line-height: 44px; font-size: 22px; }
+
+/* Tarjeta de ubicación */
+.addr-card { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+.no-addr {
+  display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; text-align: left; cursor: pointer;
+  border: 1.5px dashed var(--gold); border-radius: 12px; background: var(--gold-soft); color: var(--text); font: inherit;
+}
+.no-addr svg { flex: none; width: 28px; height: 28px; fill: var(--gold); }
+.no-addr b { display: block; font-size: 16px; }
+.no-addr small { display: block; font-size: 15px; color: var(--muted); }
+.addr-later { display: grid; gap: 10px; padding: 14px; border-radius: 12px; background: var(--gold-soft); font-size: 16px; }
+.addr-later button {
+  justify-self: start; padding: 10px 16px; border: 1.5px solid var(--line); border-radius: 10px;
+  background: #fff; color: var(--red-deep); font: 600 16px -apple-system, system-ui, sans-serif; cursor: pointer;
+}

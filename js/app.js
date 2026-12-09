@@ -137,14 +137,15 @@ function showMap(center, zoom) {
   }
 
   if (!map) {
-    map = L.map("map", { zoomControl: false, scrollWheelZoom: false }).setView(center, zoom);
+    map = L.map("map", { zoomControl: false, scrollWheelZoom: false,
+      dragging: false, touchZoom: false, doubleClickZoom: false, // fijo: evita moverlo por error con el dedo
+    }).setView(center, zoom);
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
       attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
     }).addTo(map);
     L.control.zoom({ position: "bottomright" }).addTo(map);
 
-    map.on("dragstart", () => userMoved = true);
     map.on("movestart", () => $("map-box").classList.add("moving"));
     map.on("moveend", onMapMove);
   } else if (!spot) {
@@ -159,7 +160,7 @@ function goTo(lat, lng) {
   map.invalidateSize();
   userMoved = true;
   map.setView([lat, lng], 17);
-  hint("¿Es aquí? Si no, mueve el mapa hasta que el pin quede en el lugar.");
+  hint("Así queda tu dirección en el mapa. Si no es el lugar, revisa cómo está escrita.");
 }
 
 function onMapMove() {
@@ -213,17 +214,25 @@ $("locate").onclick = () => {
   );
 };
 
-// Solo con el mapa: el cliente lo mueve y la dirección se escribe sola
-$("pick-map").onclick = () => {
-  if (!map) return;
-  $("map-box").hidden = false;
-  map.invalidateSize();
-  autoLabel = !field("lugar");
-  userMoved = false; // no escribas nada hasta que el cliente lo mueva
-  if (!spot) map.setView(map.getCenter(), 15);
-  hint("Mueve el mapa con el dedo hasta que el pin quede en el lugar del evento.");
-  $("map-box").scrollIntoView({ behavior: "smooth", block: "center" });
-};
+// No encuentra su dirección: deja el campo vacío y se acuerda por mensaje
+let noAddress = false;
+
+function setNoAddress(on) {
+  noAddress = on;
+  clearTimeout(geoTimer);
+  closeList();
+  spot = null;
+  $("lugar").value = "";
+  $("map-box").hidden = true;
+  $("addr-box").hidden = $("no-addr").hidden = on;
+  $("addr-later").hidden = !on;
+  hint("Calle y número, o nombre del salón.");
+  if (!on) $("lugar").focus();
+  update();
+}
+
+$("no-addr").onclick = () => setNoAddress(true);
+$("addr-back").onclick = () => setNoAddress(false);
 
 // ─── Sugerencias mientras escribe ──────────────────────────────
 // Con GOOGLE_KEY usa Google (conoce números de casa y salones).
@@ -384,7 +393,9 @@ function renderList() {
   active = -1;
 
   if (!results.length) {
-    list.innerHTML = `<li class="empty">No encontramos esa dirección. Revisa cómo está escrita.</li>`;
+    list.innerHTML = `<li class="empty"><b>No aparece tu dirección</b><small>Toca aquí y te la pedimos por mensaje</small></li>`;
+    list.firstChild.onmousedown = e => e.preventDefault(); // evita que se cierre la lista antes del toque
+    list.firstChild.onclick = () => setNoAddress(true);
   } else {
     list.replaceChildren(...results.map((place, i) => {
       const li = document.createElement("li");
@@ -430,7 +441,7 @@ async function pick(i) {
     goTo(lat, lng);
     if (bounds) {
       map?.fitBounds(bounds, { maxZoom: 18 });
-      if (!place.approx) hint("Encontramos la calle, pero no la casa exacta. Mueve el mapa hasta que el pin quede en tu casa.");
+      if (!place.approx) hint("Encontramos la calle, pero no la casa exacta. Revisa que el número de la casa esté escrito.");
     }
   } catch {
     hint("No pudimos mostrarla en el mapa, pero tu dirección sí se enviará.");
@@ -496,7 +507,7 @@ function message() {
     field("evento") && `• Evento: ${field("evento")}`,
     fecha           && `• Fecha: ${fecha}`,
     field("hora")   && `• Hora: ${field("hora")}`,
-    address()       && `• Lugar: ${address()}`,
+    noAddress ? "• Lugar: lo acordamos por mensaje" : address() && `• Lugar: ${address()}`,
     spot            && `• Mapa: https://maps.google.com/?q=${spot.join(",")}`,
     field("temas")  && `• Canciones: ${field("temas")}`,
   ].filter(Boolean).join("\n");
