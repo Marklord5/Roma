@@ -157,6 +157,8 @@ async function findRegion(lat, lng) {
 function select(service, btn) {
   setService(service, btn);
   switched = false;
+  // Otra opción = otra cotización: se borra la dirección anterior para que no vuelva a ajustarla
+  if (spot || field("lugar") || noAddress) setNoAddress(false, false);
   if (!quoteStarted) measure("quote_start", { service: service.short });
   quoteStarted = true;
 
@@ -247,7 +249,9 @@ function onMapMove() {
   clearTimeout(geoTimer); // espera a que el mapa se quede quieto
   geoTimer = setTimeout(async () => {
     try {
-      $("lugar").value = await addressAt(lat, lng);
+      const text = await addressAt(lat, lng);
+      if (!spot) return; // borraron la dirección mientras se buscaba
+      $("lugar").value = text;
       autoLabel = true;
       update();
     } catch {}
@@ -287,18 +291,19 @@ $("locate").onclick = () => {
 // No encuentra su dirección: deja el campo vacío y se acuerda por mensaje
 let noAddress = false;
 
-function setNoAddress(on) {
+function setNoAddress(on, focus = true) {
   noAddress = on;
   clearTimeout(geoTimer);
   closeList();
   spot = region = null;
+  userMoved = false; // si no, al recentrar el mapa pondría un pin solo
   regionId++;
   $("lugar").value = "";
   $("map-box").hidden = true;
   $("addr-box").hidden = $("no-addr").hidden = on;
   $("addr-later").hidden = !on;
   hint("Calle y número, o nombre del salón.");
-  if (!on) $("lugar").focus();
+  if (!on && focus) $("lugar").focus();
   update();
 }
 
