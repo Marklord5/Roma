@@ -36,13 +36,12 @@ const SERVICES = [
   {
     name: "Tocada foránea (fuera del área metropolitana)",
     short: "Eventos foráneos",
-    sub: "Puebla, Morelos, Hidalgo y alrededores · más gasolina y casetas",
+    sub: "Puebla, Morelos, Hidalgo y alrededores",
     price: 3000,
-    extra: " + gasolina",
-    note: "La gasolina y casetas se acuerdan aparte, según la distancia.",
+    note: "El precio final depende de la distancia; te lo confirmamos por mensaje.",
     center: [19.4326, -99.1332],
     zoom: 8,
-    noZones: true, // ya cobra viáticos aparte
+    noZones: true, // precio "desde": se confirma por mensaje según la distancia
   },
   {
     name: "Serenata entre semana (área metropolitana)",
@@ -85,7 +84,7 @@ SERVICES.forEach(service => {
       <b>${service.short}</b>
       ${service.sub ? `<small>${service.sub}</small>` : ""}
     </span>
-    <span class="p serif">${service.noZones ? "" : "desde "}${money(service.price)}${service.extra ? "+" : ""}</span>`;
+    <span class="p serif">desde ${money(service.price)}</span>`;
   btn.onclick = () => select(service, btn);
   $("options").append(btn);
 });
@@ -492,8 +491,8 @@ function price() {
 function showPrice() {
   const p = price(), d = km();
   $("price").innerHTML = p === null ? "Te damos el precio por WhatsApp"
-    : (d === null && !current.noZones ? "<small>desde </small>" : "")
-      + money(p) + (current.extra ? `<small>${current.extra}</small>` : "");
+    : (d === null || current.noZones ? "<small>desde </small>" : "")
+      + money(p);
 
   $("zone").hidden = current.noZones;
   $("zone").textContent =
@@ -514,7 +513,7 @@ function message() {
     !spot && !current.noZones ? null
     : price() === null
       ? `• Precio: por cotizar (a unos ${km()} km)`
-      : `• Precio: ${money(price())}${current.extra || ""} MXN`,
+      : `• Precio: ${current.noZones ? "desde " : ""}${money(price())} MXN`,
     field("evento") && `• Evento: ${field("evento")}`,
     fecha           && `• Fecha: ${fecha}`,
     field("hora")   && `• Hora: ${field("hora")}`,
