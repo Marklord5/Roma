@@ -75,6 +75,9 @@ const toDate = value => new Date(value + "T12:00");
 // Solo datos de categoría: jamás nombres, teléfonos, direcciones, coordenadas, canciones ni mensajes.
 function measure(event, params = {}) {
   try { (window.dataLayer = window.dataLayer || []).push({ event, ...params }); } catch {}
+  if (["whatsapp_click", "phone_click", "messenger_click"].includes(event)) {
+    try { gtag("event", "conversion", { send_to: "AW-18623973440/oh5RCN3Oj8kdEMCQzbBF" }); } catch {}
+  }
 }
 
 let current, quoteStarted, lastQuote, switched;
