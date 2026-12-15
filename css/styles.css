@@ -432,3 +432,6 @@ footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 5
   background: linear-gradient(90deg, var(--gold) 50%, #d9ccb8 50%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
+
+/* Información: botones de contacto debajo de la lista */
+#informacion .contact { margin-top: 18px; }
