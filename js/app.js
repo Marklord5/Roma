@@ -1,7 +1,7 @@
 // ─── Configuración ─────────────────────────────────────────────
 
 const NUMERO_DE_WHATSAPP = "525528276864";
-const MENSAJE_PARA_COTIZAR = "Hola, Trío Roma. Quisiera cotizar un evento. Fecha: ___ · Tipo de evento: ___ · Alcaldía o municipio: ___";
+const MENSAJE_PARA_COTIZAR = "Hola, buenas. Quisiera cotizar un evento.";
 const DIRECCION_DE_LA_PAGINA = "https://trio-musical-cdmx.com/";
 
 // Opiniones reales de clientes (con su permiso). La foto y el enlace son opcionales.
