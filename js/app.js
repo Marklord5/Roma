@@ -14,25 +14,37 @@ const REVIEWS = [
   },
 ];
 
+// Ficha de Google Maps («Trío Musical», Acequia 300, Neza). Con su Place ID y window.GOOGLE_KEY (js/config.js)
+// la sección de opiniones muestra las estrellas y opiniones de Google. Vacío = solo las de REVIEWS.
+const GOOGLE_PLACE_ID = "";
+
 // ─── Utilidades ────────────────────────────────────────────────
 
 const $ = id => document.getElementById(id);
-const field = id => $(id).value.trim();
 
 // Medición (Google Tag Manager). Nunca debe romper la página: si GTM no carga, no pasa nada.
 // Solo datos de categoría: jamás nombres, teléfonos, direcciones, coordenadas, canciones ni mensajes.
 function measure(event, params = {}) {
   try { (window.dataLayer = window.dataLayer || []).push({ event, ...params }); } catch {}
-  if (["whatsapp_click", "phone_click", "messenger_click"].includes(event)) {
-    try { gtag("event", "conversion", { send_to: "AW-18623973440/oh5RCN3Oj8kdEMCQzbBF" }); } catch {}
-  }
+}
+
+// Conversiones de Google Ads: solo los botones de cotización (data-quote), nunca galería, redes ni opiniones.
+// Miden el clic, no que llegue el mensaje o se complete la llamada.
+const ADS_CONVERSION = {
+  whatsapp: "AW-18623973440/oh5RCN3Oj8kdEMCQzbBF", // «clic en WhatsApp»
+  call: "",                                          // «clic para llamar»: pega aquí su etiqueta de Google Ads
+};
+
+function adsConversion(kind) {
+  if (ADS_CONVERSION[kind]) try { gtag("event", "conversion", { send_to: ADS_CONVERSION[kind] }); } catch {}
 }
 
 // ─── Contacto ──────────────────────────────────────────────────
 
 $("wa-social").href = `https://wa.me/${WHATSAPP}`;
+const QUOTE_TEXT = "Hola, Trío Roma. Quisiera cotizar un evento. Fecha: ___ · Tipo de evento: ___ · Alcaldía o municipio: ___";
 document.querySelectorAll(".wa-direct").forEach(a =>
-  a.href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent("Hola Trío Roma, quiero información para un evento.")}`);
+  a.href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(QUOTE_TEXT)}`);
 
 // Compartir la página: menú del teléfono o, si no hay, copiar el link
 const SITE = "https://trio-musical-cdmx.com/";
@@ -75,76 +87,51 @@ const starSpans = value => [1, 2, 3, 4, 5].map(n => {
   return s;
 });
 
-$("reviews").append(...REVIEWS.map(r => {
+function reviewCard(r) {
   const card = document.createElement("figure");
   card.className = "review";
-  card.innerHTML = `<div class="stars"></div><blockquote></blockquote><figcaption><img alt="" hidden><span><b></b><small></small></span></figcaption>`;
-  if (r.photo) Object.assign(card.querySelector("img"), { src: r.photo, hidden: false, loading: "lazy" });
+  card.innerHTML = `<div class="stars"></div><blockquote></blockquote><figcaption><img alt="" hidden><span><b><a target="_blank" rel="noopener"></a></b><small></small></span></figcaption>`;
+  if (r.photo) Object.assign(card.querySelector("img"), { src: r.photo, hidden: false, loading: "lazy", referrerPolicy: "no-referrer" });
   card.querySelector(".stars").append(...starSpans(r.stars));
   card.querySelector(".stars").setAttribute("aria-label", `${r.stars} de 5 estrellas`);
   card.querySelector("blockquote").textContent = `“${r.text}”`;
-  card.querySelector("b").textContent = r.name;
+  Object.assign(card.querySelector("b a"), { textContent: r.name, href: r.link || "" });
+  if (!r.link) card.querySelector("b a").removeAttribute("href");
   card.querySelector("small").textContent = r.event || "";
   return card;
-}));
+}
 
-// Escribir una opinión: llega por WhatsApp y ustedes la publican en REVIEWS
-let rating = 0; // empieza sin estrellas: que se note que hay que tocarlas
-const RATING_WORDS = ["", "Malo", "Regular", "Bueno", "Muy bueno", "¡Excelente!"];
+$("reviews").append(...REVIEWS.map(reviewCard));
 
-const starBtns = [1, 2, 3, 4, 5].map(n => {
-  const b = document.createElement("button");
-  b.type = "button";
-  b.textContent = "★";
-  b.setAttribute("role", "radio");
-  b.setAttribute("aria-label", `${n} estrella${n > 1 ? "s" : ""}`);
-  b.onclick = e => {
-    // Mitad izquierda = media estrella (con teclado, completa)
-    const box = b.getBoundingClientRect();
-    rating = e.detail && e.clientX - box.left < box.width / 2 ? n - 0.5 : n;
-    paintStars();
-    reviewLink();
-  };
-  $("rate").append(b);
-  return b;
-});
-
-function paintStars() {
-  starBtns.forEach((b, i) => {
-    b.className = i < Math.floor(rating) ? "on" : i < rating ? "half" : "";
-    b.setAttribute("aria-checked", i + 1 === Math.ceil(rating));
+// Opiniones de la ficha de Google Maps (si hay clave y Place ID). Si falla, se quedan las de arriba.
+async function googleReviews() {
+  if (!window.GOOGLE_KEY || !GOOGLE_PLACE_ID) return;
+  const res = await fetch(`https://places.googleapis.com/v1/places/${GOOGLE_PLACE_ID}?languageCode=es`, {
+    headers: { "X-Goog-Api-Key": window.GOOGLE_KEY, "X-Goog-FieldMask": "rating,userRatingCount,reviews,googleMapsUri,googleMapsLinks" },
   });
-  $("rate-label").classList.toggle("set", rating > 0);
-  $("rate-label").textContent = rating
-    ? `${rating} de 5 estrellas · ${RATING_WORDS[Math.ceil(rating)]}`
-    : "👆 Toca las estrellas para calificar";
+  if (!res.ok) return;
+  const place = await res.json();
+
+  if (place.googleMapsUri) $("g-maps").href = place.googleMapsUri;
+  if (place.googleMapsLinks?.writeAReviewUri) $("g-review").href = place.googleMapsLinks.writeAReviewUri;
+  if (place.rating) {
+    $("g-summary").replaceChildren(
+      Object.assign(document.createElement("b"), { textContent: place.rating.toFixed(1) }),
+      Object.assign(document.createElement("span"), { className: "stars" }),
+      ` ${place.userRatingCount} opiniones en Google Maps`);
+    $("g-summary").querySelector(".stars").append(...starSpans(Math.round(place.rating * 2) / 2));
+    $("g-summary").hidden = false;
+  }
+  $("reviews").prepend(...(place.reviews || []).filter(g => g.text?.text).map(g => reviewCard({
+    name: g.authorAttribution?.displayName || "Cliente de Google",
+    link: g.authorAttribution?.uri,
+    photo: g.authorAttribution?.photoUri,
+    stars: g.rating,
+    text: g.text.text,
+    event: `${g.relativePublishTimeDescription || ""} · Google Maps`,
+  })));
 }
-
-function reviewLink() {
-  const text = [
-    "Hola Trío Roma, les dejo mi opinión para su página:",
-    rating && `• Calificación: ${"★".repeat(rating) + (rating % 1 ? "½" : "")} (${rating} de 5)`,
-    field("r-name")  && `• Nombre: ${field("r-name")}`,
-    field("r-event") && `• Evento: ${field("r-event")}`,
-    field("r-text")  && `• Opinión: ${field("r-text")}`,
-  ].filter(Boolean).join("\n");
-  $("r-send").href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`;
-}
-
-$("review-form").addEventListener("submit", e => e.preventDefault());
-$("review-form").addEventListener("input", reviewLink);
-
-// Sin estrellas no se envía: se le recuerda calificar
-$("r-send").addEventListener("click", e => {
-  if (rating) return;
-  e.preventDefault();
-  $("rate-label").classList.remove("shake");
-  void $("rate-label").offsetWidth; // reinicia la animación
-  $("rate-label").classList.add("shake");
-  $("rate").scrollIntoView({ behavior: "smooth", block: "center" });
-});
-paintStars();
-reviewLink();
+googleReviews().catch(() => {});
 
 // ─── Vitrina de carteles ───────────────────────────────────────
 
@@ -226,9 +213,12 @@ document.addEventListener("click", e => {
   if (!el) return;
   const href = el.getAttribute("href") || "";
 
-  if (el.id === "r-send") { if (rating) measure("review_click", { action: "enviar_opinion" }); }
-  else if (href.startsWith("https://wa.me/")) measure("whatsapp_click", { origin: clickOrigin(el) });
-  else if (href.startsWith("tel:")) measure("phone_click", { origin: clickOrigin(el) });
+  adsConversion(el.dataset.quote);
+
+  if (el.id === "g-review") measure("review_click", { action: "escribir_google" });
+  else if (el.id === "g-maps") measure("review_click", { action: "ver_google" });
+  else if (href.startsWith("https://wa.me/")) measure("whatsapp_click", { origin: clickOrigin(el), quote: !!el.dataset.quote });
+  else if (href.startsWith("tel:")) measure("phone_click", { origin: clickOrigin(el), quote: !!el.dataset.quote });
   else if (href.startsWith("https://m.me/")) measure("messenger_click", { origin: clickOrigin(el) });
   else if (href.includes("facebook.com/") && href.includes("/reviews")) measure("review_click", { action: "ver_facebook" });
   else if (el.id === "share") measure("share_click", { method: navigator.share ? "menu" : "copiar" });
