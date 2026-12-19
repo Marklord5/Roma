@@ -2,225 +2,206 @@ document.documentElement.classList.add("js");
 
 // ─── Configuración ─────────────────────────────────────────────
 
-// Número de WhatsApp con lada de país, solo dígitos. Ej: "525512345678"
-const WHATSAPP = "525528276864";
+const NUMERO_DE_WHATSAPP = "525528276864";
+const MENSAJE_PARA_COTIZAR = "Hola, Trío Roma. Quisiera cotizar un evento. Fecha: ___ · Tipo de evento: ___ · Alcaldía o municipio: ___";
+const DIRECCION_DE_LA_PAGINA = "https://trio-musical-cdmx.com/";
 
-// Opiniones reales de clientes (lo que les dijeron, con su permiso). Vacío = no se muestra la sección.
-const REVIEWS = [
-  // { name: "Nombre A.", event: "Boda · Neza", stars: 5, text: "Lo que les dijo el cliente.", photo: "img/foto.jpg" (opcional) },
+// Conversiones de Google Ads
+const CONVERSION_CLIC_EN_WHATSAPP = "AW-18623973440/oh5RCN3Oj8kdEMCQzbBF";
+const CONVERSION_CLIC_PARA_LLAMAR = ""; // Pendiente: crear «clic para llamar» en Google Ads y pegar aquí su etiqueta
+
+// Opiniones reales de clientes (con su permiso). La foto y el enlace son opcionales.
+const OPINIONES = [
   {
-    name: "Marco C.", event: "Serenata de cumpleaños", stars: 5, photo: "img/resena-marco.jpg",
-    text: "Me gustó mucho, muy amables y cantaron todas las que les pedí. Muy agradecido: mi novia se la pasó muy bien en su cumpleaños.",
+    nombre: "Marco C.",
+    evento: "Serenata de cumpleaños",
+    estrellas: 5,
+    foto: "img/resena-marco.jpg",
+    texto: "Me gustó mucho, muy amables y cantaron todas las que les pedí. Muy agradecido: mi novia se la pasó muy bien en su cumpleaños.",
   },
 ];
 
-// Ficha de Google Maps («Trío Musical», Acequia 300, Neza). Con su Place ID y window.GOOGLE_KEY (js/config.js)
-// la sección de opiniones muestra las estrellas y opiniones de Google. Vacío = solo las de REVIEWS.
+// Ficha de Google Maps («Trío Musical», Acequia 300, Neza). Vacío = solo se ven las OPINIONES de arriba.
 const GOOGLE_PLACE_ID = "";
 
-// ─── Utilidades ────────────────────────────────────────────────
+// ─── Clics ─────────────────────────────────────────────────────
 
-const $ = id => document.getElementById(id);
+// Anota cualquier clic para Google: onclick="registrarClic('cotizar_whatsapp', 'portada')" en index.html.
+// Los tipos 'cotizar_whatsapp' y 'cotizar_llamada' también cuentan como conversión en Google Ads (se cuenta el clic, no el mensaje ni la llamada).
+function registrarClic(tipo, origen) {
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push({ event: tipo, origin: origen });
 
-// Medición (Google Tag Manager). Nunca debe romper la página: si GTM no carga, no pasa nada.
-// Solo datos de categoría: jamás nombres, teléfonos, direcciones, coordenadas, canciones ni mensajes.
-function measure(event, params = {}) {
-  try { (window.dataLayer = window.dataLayer || []).push({ event, ...params }); } catch {}
+  let conversion = "";
+  if (tipo === "cotizar_whatsapp") conversion = CONVERSION_CLIC_EN_WHATSAPP;
+  if (tipo === "cotizar_llamada") conversion = CONVERSION_CLIC_PARA_LLAMAR;
+
+  if (conversion) {
+    try { gtag("event", "conversion", { send_to: conversion }); } catch {} // Si Google no cargó, el botón sigue funcionando
+  }
 }
 
-// Conversiones de Google Ads: solo los botones de cotización (data-quote), nunca galería, redes ni opiniones.
-// Miden el clic, no que llegue el mensaje o se complete la llamada.
-const ADS_CONVERSION = {
-  whatsapp: "AW-18623973440/oh5RCN3Oj8kdEMCQzbBF", // «clic en WhatsApp»
-  call: "",                                          // «clic para llamar»: pega aquí su etiqueta de Google Ads
-};
+// Botón «Compartir con alguien»: abre el menú de compartir del teléfono o, si no hay, copia el link
+async function compartirPagina() {
+  const textoDelBoton = document.getElementById("share-text");
 
-function adsConversion(kind) {
-  if (ADS_CONVERSION[kind]) try { gtag("event", "conversion", { send_to: ADS_CONVERSION[kind] }); } catch {}
-}
-
-// ─── Contacto ──────────────────────────────────────────────────
-
-$("wa-social").href = `https://wa.me/${WHATSAPP}`;
-const QUOTE_TEXT = "Hola, Trío Roma. Quisiera cotizar un evento. Fecha: ___ · Tipo de evento: ___ · Alcaldía o municipio: ___";
-document.querySelectorAll(".wa-direct").forEach(a =>
-  a.href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(QUOTE_TEXT)}`);
-
-// Compartir la página: menú del teléfono o, si no hay, copiar el link
-const SITE = "https://trio-musical-cdmx.com/";
-
-$("share").onclick = async () => {
-  const data = { title: "Trío Roma", text: "Mira este trío para tu evento 🎸", url: SITE };
   if (navigator.share) {
-    try { await navigator.share(data); } catch {} // cerró el menú: no pasa nada
+    registrarClic("compartir", "menu");
+    try { await navigator.share({ title: "Trío Roma", text: "Mira este trío para tu evento 🎸", url: DIRECCION_DE_LA_PAGINA }); } catch {} // Cerró el menú
     return;
   }
+
+  registrarClic("compartir", "copiar");
   try {
-    await navigator.clipboard.writeText(SITE);
-    $("share-text").textContent = "✓ Link copiado, pégalo donde quieras";
+    await navigator.clipboard.writeText(DIRECCION_DE_LA_PAGINA);
+    textoDelBoton.textContent = "✓ Link copiado, pégalo donde quieras";
   } catch {
-    $("share-text").textContent = SITE; // ni copiar se pudo: se lo mostramos
+    textoDelBoton.textContent = DIRECCION_DE_LA_PAGINA; // Ni copiar se pudo: se lo mostramos
   }
-  setTimeout(() => $("share-text").textContent = "Compartir con alguien", 4000);
-};
+  setTimeout(function () { textoDelBoton.textContent = "Compartir con alguien"; }, 4000);
+}
 
-// ─── Video (carga YouTube solo al tocarlo) ─────────────────────
+// Botón del video: cambia la foto por el video de YouTube (la plantilla está en index.html)
+function reproducirVideo() {
+  const botonDelVideo = document.getElementById("yt");
+  if (botonDelVideo.querySelector("iframe")) return;
 
-$("yt").onclick = function () {
-  this.innerHTML = `
-    <iframe
-      src="https://www.youtube-nocookie.com/embed/Gs9F0rgJSzE?autoplay=1&rel=0&playsinline=1"
-      title="Trío Roma en vivo"
-      referrerpolicy="strict-origin-when-cross-origin"
-      allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-      allowfullscreen></iframe>`;
-  this.onclick = null;
-};
+  botonDelVideo.replaceChildren(document.getElementById("plantilla-video").content.cloneNode(true));
+  registrarClic("ver_video", "video");
+}
 
 // ─── Opiniones ─────────────────────────────────────────────────
 
-// 5 estrellas llenas, medias o vacías (acepta 4.5)
-const starSpans = value => [1, 2, 3, 4, 5].map(n => {
-  const s = document.createElement("span");
-  s.textContent = "★";
-  s.className = n <= value ? "on" : n - 0.5 <= value ? "half" : "";
-  return s;
-});
-
-function reviewCard(r) {
-  const card = document.createElement("figure");
-  card.className = "review";
-  card.innerHTML = `<div class="stars"></div><blockquote></blockquote><figcaption><img alt="" hidden><span><b><a target="_blank" rel="noopener"></a></b><small></small></span></figcaption>`;
-  if (r.photo) Object.assign(card.querySelector("img"), { src: r.photo, hidden: false, loading: "lazy", referrerPolicy: "no-referrer" });
-  card.querySelector(".stars").append(...starSpans(r.stars));
-  card.querySelector(".stars").setAttribute("aria-label", `${r.stars} de 5 estrellas`);
-  card.querySelector("blockquote").textContent = `“${r.text}”`;
-  Object.assign(card.querySelector("b a"), { textContent: r.name, href: r.link || "" });
-  if (!r.link) card.querySelector("b a").removeAttribute("href");
-  card.querySelector("small").textContent = r.event || "";
-  return card;
+// Pinta las 5 estrellas de un contenedor: llenas, a la mitad o vacías (acepta 4.5)
+function pintarEstrellas(contenedor, calificacion) {
+  contenedor.setAttribute("aria-label", `${calificacion} de 5 estrellas`);
+  contenedor.querySelectorAll("span").forEach(function (estrella, posicion) {
+    const numero = posicion + 1;
+    estrella.classList.toggle("on", numero <= calificacion);
+    estrella.classList.toggle("half", numero > calificacion && numero - 0.5 <= calificacion);
+  });
 }
 
-$("reviews").append(...REVIEWS.map(reviewCard));
+// Copia la plantilla #plantilla-opinion de index.html y la llena con una opinión
+function crearTarjetaDeOpinion(opinion) {
+  const tarjeta = document.getElementById("plantilla-opinion").content.firstElementChild.cloneNode(true);
+  const nombre = tarjeta.querySelector(".review-nombre");
+  const foto = tarjeta.querySelector(".review-foto");
 
-// Opiniones de la ficha de Google Maps (si hay clave y Place ID). Si falla, se quedan las de arriba.
-async function googleReviews() {
+  pintarEstrellas(tarjeta.querySelector(".stars"), opinion.estrellas);
+  tarjeta.querySelector("blockquote").textContent = `“${opinion.texto}”`;
+  tarjeta.querySelector(".review-evento").textContent = opinion.evento || "";
+  nombre.textContent = opinion.nombre;
+  if (opinion.enlace) nombre.href = opinion.enlace;
+  if (opinion.foto) {
+    foto.src = opinion.foto;
+    foto.hidden = false;
+  }
+  return tarjeta;
+}
+
+// Pide a Google la ficha de Maps y muestra su calificación y opiniones arriba de las nuestras
+async function mostrarOpinionesDeGoogle() {
   if (!window.GOOGLE_KEY || !GOOGLE_PLACE_ID) return;
-  const res = await fetch(`https://places.googleapis.com/v1/places/${GOOGLE_PLACE_ID}?languageCode=es`, {
+
+  const respuesta = await fetch(`https://places.googleapis.com/v1/places/${GOOGLE_PLACE_ID}?languageCode=es`, {
     headers: { "X-Goog-Api-Key": window.GOOGLE_KEY, "X-Goog-FieldMask": "rating,userRatingCount,reviews,googleMapsUri,googleMapsLinks" },
   });
-  if (!res.ok) return;
-  const place = await res.json();
+  if (!respuesta.ok) return; // Si Google falla, se quedan nuestras opiniones
+  const ficha = await respuesta.json();
 
-  if (place.googleMapsUri) $("g-maps").href = place.googleMapsUri;
-  if (place.googleMapsLinks?.writeAReviewUri) $("g-review").href = place.googleMapsLinks.writeAReviewUri;
-  if (place.rating) {
-    $("g-summary").replaceChildren(
-      Object.assign(document.createElement("b"), { textContent: place.rating.toFixed(1) }),
-      Object.assign(document.createElement("span"), { className: "stars" }),
-      ` ${place.userRatingCount} opiniones en Google Maps`);
-    $("g-summary").querySelector(".stars").append(...starSpans(Math.round(place.rating * 2) / 2));
-    $("g-summary").hidden = false;
+  // Botones «Ver todas las opiniones» y «Califícanos en Google»
+  if (ficha.googleMapsUri) document.getElementById("g-maps").href = ficha.googleMapsUri;
+  if (ficha.googleMapsLinks && ficha.googleMapsLinks.writeAReviewUri) document.getElementById("g-review").href = ficha.googleMapsLinks.writeAReviewUri;
+
+  // Renglón «4.8 ★★★★★ 37 opiniones en Google Maps»
+  if (ficha.rating) {
+    document.getElementById("g-promedio").textContent = ficha.rating.toFixed(1);
+    document.getElementById("g-total").textContent = ficha.userRatingCount;
+    pintarEstrellas(document.getElementById("g-estrellas"), Math.round(ficha.rating * 2) / 2);
+    document.getElementById("resumen-google").hidden = false;
   }
-  $("reviews").prepend(...(place.reviews || []).filter(g => g.text?.text).map(g => reviewCard({
-    name: g.authorAttribution?.displayName || "Cliente de Google",
-    link: g.authorAttribution?.uri,
-    photo: g.authorAttribution?.photoUri,
-    stars: g.rating,
-    text: g.text.text,
-    event: `${g.relativePublishTimeDescription || ""} · Google Maps`,
-  })));
+
+  // Tarjetas de las opiniones de Google que traen texto
+  const opinionesDeGoogle = (ficha.reviews || []).reverse();
+  opinionesDeGoogle.forEach(function (opinion) {
+    if (!opinion.text || !opinion.text.text) return;
+    const autor = opinion.authorAttribution || {};
+    document.getElementById("reviews").prepend(crearTarjetaDeOpinion({
+      nombre: autor.displayName || "Cliente de Google",
+      enlace: autor.uri,
+      foto: autor.photoUri,
+      estrellas: opinion.rating,
+      texto: opinion.text.text,
+      evento: `${opinion.relativePublishTimeDescription || ""} · Google Maps`,
+    }));
+  });
 }
-googleReviews().catch(() => {});
 
 // ─── Vitrina de carteles ───────────────────────────────────────
 
-const track = $("track");
-const slides = [...document.querySelectorAll(".slide")];
-let shown = 0, pausedUntil = 0;
+const vitrina = document.getElementById("track");
+const carteles = Array.from(document.querySelectorAll(".slide"));
+let cartelQueSeVe = 0;
+let pausadaHasta = 0;
 
-// Centra el cartel i (da la vuelta al llegar al final)
-function showSlide(i) {
-  const slide = slides[(i + slides.length) % slides.length];
-  track.scrollTo({ left: slide.offsetLeft - (track.clientWidth - slide.offsetWidth) / 2, behavior: "smooth" });
+// Centra el cartel con ese número; si se pasa del último vuelve al primero, y al revés
+function centrarCartel(numero) {
+  if (numero < 0) numero = carteles.length - 1;
+  if (numero >= carteles.length) numero = 0;
+  const cartel = carteles[numero];
+  vitrina.scrollTo({ left: cartel.offsetLeft - (vitrina.clientWidth - cartel.offsetWidth) / 2, behavior: "smooth" });
 }
 
-// Si la persona lo mueve, el automático espera un rato
-const pause = () => pausedUntil = Date.now() + 8000;
+// Flechas y puntitos: onclick="verCartel(cartelQueSeVe + 1)", onclick="verCartel(2)". Pausa el avance automático 8 s.
+// Al deslizar con el dedo: ontouchstart="verCartel()" solo pausa, sin mover.
+function verCartel(numero) {
+  pausadaHasta = Date.now() + 8000;
+  if (numero !== undefined) centrarCartel(numero);
+}
 
-const dots = slides.map((slide, i) => {
-  const dot = document.createElement("button");
-  dot.type = "button";
-  dot.setAttribute("aria-label", `Ver cartel ${i + 1}`);
-  dot.onclick = () => { pause(); showSlide(i); };
-  $("dots").append(dot);
-  return dot;
+// ─── Al cargar la página ───────────────────────────────────────
+
+// Mensaje para cotizar en todos los enlaces de WhatsApp con la clase wa-direct
+document.querySelectorAll(".wa-direct").forEach(function (enlace) {
+  enlace.href = `https://wa.me/${NUMERO_DE_WHATSAPP}?text=${encodeURIComponent(MENSAJE_PARA_COTIZAR)}`;
 });
 
-dots[0]?.setAttribute("aria-current", true);
+// Nuestras opiniones y, si hay, las de Google
+OPINIONES.forEach(function (opinion) {
+  document.getElementById("reviews").append(crearTarjetaDeOpinion(opinion));
+});
+mostrarOpinionesDeGoogle().catch(function () {});
 
-$("prev").onclick = () => { pause(); showSlide(shown - 1); };
-$("next").onclick = () => { pause(); showSlide(shown + 1); };
-track.addEventListener("touchstart", pause, { passive: true });
+// Vitrina: marca el puntito del cartel que se ve
+const vigilanteDeCarteles = new IntersectionObserver(function (cambios) {
+  cambios.forEach(function (cambio) {
+    if (!cambio.isIntersecting) return;
+    cartelQueSeVe = carteles.indexOf(cambio.target);
+    document.querySelectorAll("#dots button").forEach(function (puntito, numero) {
+      puntito.setAttribute("aria-current", numero === cartelQueSeVe);
+    });
+  });
+}, { root: vitrina, threshold: 0.6 });
+carteles.forEach(function (cartel) { vigilanteDeCarteles.observe(cartel); });
 
-// Marca el puntito del cartel que se está viendo
-const slideObserver = new IntersectionObserver(entries => entries.forEach(e => {
-  if (!e.isIntersecting) return;
-  shown = slides.indexOf(e.target);
-  dots.forEach((d, i) => d.setAttribute("aria-current", i === shown));
-}), { root: track, threshold: 0.6 });
-slides.forEach(s => slideObserver.observe(s));
-
-// Avanza solo cada 4 s, solo cuando la vitrina está en pantalla
-let showcaseVisible = false;
-new IntersectionObserver(([e]) => showcaseVisible = e.isIntersecting).observe(track);
-setInterval(() => {
-  if (showcaseVisible && Date.now() > pausedUntil && !matchMedia("(prefers-reduced-motion: reduce)").matches) showSlide(shown + 1);
+// Vitrina: avanza sola cada 4 s si está en pantalla, nadie la tocó hace poco y la persona no pidió menos movimiento
+setInterval(function () {
+  const vitrinaEnPantalla = vitrina.getBoundingClientRect().top < innerHeight && vitrina.getBoundingClientRect().bottom > 0;
+  const pidioMenosMovimiento = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (vitrinaEnPantalla && Date.now() > pausadaHasta && !pidioMenosMovimiento) centrarCartel(cartelQueSeVe + 1);
 }, 4000);
 
-// ─── Efectos de scroll ─────────────────────────────────────────
-
-// Barra superior al pasar la portada
-new IntersectionObserver(([entry]) => {
-  $("bar").classList.toggle("on", !entry.isIntersecting);
+// Barra superior: aparece cuando la portada ya no se ve
+new IntersectionObserver(function (cambios) {
+  document.getElementById("bar").classList.toggle("on", !cambios[0].isIntersecting);
 }).observe(document.querySelector(".hero"));
 
-// Aparición suave de secciones
-function reveal() {
-  document.querySelectorAll(".reveal:not(.in)").forEach(el => {
-    if (el.getBoundingClientRect().top < innerHeight * 0.9) el.classList.add("in");
+// Secciones: aparecen suavemente al entrar en pantalla
+function aparecerSecciones() {
+  document.querySelectorAll(".reveal:not(.in)").forEach(function (seccion) {
+    if (seccion.getBoundingClientRect().top < innerHeight * 0.9) seccion.classList.add("in");
   });
 }
-
-addEventListener("scroll", reveal, { passive: true });
-reveal();
-
-// ─── Medición de clics ─────────────────────────────────────────
-// Un solo escucha (fase de captura): no toca los botones ni sus enlaces.
-// Se mide el clic, no si el mensaje o la llamada se completaron.
-
-const clickOrigin = el =>
-  el.closest(".hero") ? "portada"
-  : el.closest("#informacion") ? "informacion"
-  : el.closest(".showcase") ? "galeria"
-  : el.closest(".social") ? "redes"
-  : "contacto";
-
-let videoTracked;
-
-document.addEventListener("click", e => {
-  const el = e.target.closest?.("a, button");
-  if (!el) return;
-  const href = el.getAttribute("href") || "";
-
-  adsConversion(el.dataset.quote);
-
-  if (el.id === "g-review") measure("review_click", { action: "escribir_google" });
-  else if (el.id === "g-maps") measure("review_click", { action: "ver_google" });
-  else if (href.startsWith("https://wa.me/")) measure("whatsapp_click", { origin: clickOrigin(el), quote: !!el.dataset.quote });
-  else if (href.startsWith("tel:")) measure("phone_click", { origin: clickOrigin(el), quote: !!el.dataset.quote });
-  else if (href.startsWith("https://m.me/")) measure("messenger_click", { origin: clickOrigin(el) });
-  else if (href.includes("facebook.com/") && href.includes("/reviews")) measure("review_click", { action: "ver_facebook" });
-  else if (el.id === "share") measure("share_click", { method: navigator.share ? "menu" : "copiar" });
-  else if (el.id === "yt" && !videoTracked) { videoTracked = true; measure("video_click"); }
-}, true);
+aparecerSecciones();
+addEventListener("scroll", aparecerSecciones, { passive: true });

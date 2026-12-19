@@ -145,11 +145,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <p class="eyebrow">Trío Roma · CDMX y Edomex</p>
     <h1 class="serif">Serenatas y trío musical en vivo en CDMX y Estado de México</h1>
     <div class="contact">
-      <a class="btn wa wa-direct" data-quote="whatsapp" href="https://wa.me/525528276864" target="_blank" rel="noopener">
+      <a class="btn wa wa-direct" onclick="registrarClic('cotizar_whatsapp', 'portada')" href="https://wa.me/525528276864" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24"><use href="#i-wa"/></svg>
         Cotiza por WhatsApp
       </a>
-      <a class="btn ghost" data-quote="call" href="tel:+525528276864">
+      <a class="btn ghost" onclick="registrarClic('cotizar_llamada', 'portada')" href="tel:+525528276864">
         <svg viewBox="0 0 24 24"><use href="#i-tel"/></svg>
         Llamar
       </a>
@@ -173,11 +173,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <li><span>♪</span>Atendemos en toda la Ciudad de México y el Estado de México, y también eventos foráneos en Puebla, Morelos e Hidalgo.</li>
     </ul>
     <div class="contact">
-      <a class="btn wa wa-direct" data-quote="whatsapp" href="https://wa.me/525528276864" target="_blank" rel="noopener">
+      <a class="btn wa wa-direct" onclick="registrarClic('cotizar_whatsapp', 'informacion')" href="https://wa.me/525528276864" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24"><use href="#i-wa"/></svg>
         Pedir informes por WhatsApp
       </a>
-      <a class="btn call" data-quote="call" href="tel:+525528276864">
+      <a class="btn call" onclick="registrarClic('cotizar_llamada', 'informacion')" href="tel:+525528276864">
         <svg viewBox="0 0 24 24"><use href="#i-tel"/></svg>
         Llamar al 55 2827 6864
       </a>
@@ -189,10 +189,16 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <p class="eyebrow">En vivo</p>
       <h2 class="serif">Escúchanos</h2>
     </div>
-    <button class="media yt" id="yt" aria-label="Reproducir video de Trío Roma">
+    <button class="media yt" id="yt" onclick="reproducirVideo()" aria-label="Reproducir video de Trío Roma">
       <img src="https://i.ytimg.com/vi/Gs9F0rgJSzE/hqdefault.jpg" alt="" width="480" height="360" loading="lazy">
       <span class="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
     </button>
+    <!-- Video de YouTube: reproducirVideo() de app.js lo pone dentro del botón al tocarlo, para no cargar YouTube antes -->
+    <template id="plantilla-video">
+      <iframe src="https://www.youtube-nocookie.com/embed/Gs9F0rgJSzE?autoplay=1&rel=0&playsinline=1"
+        title="Trío Roma en vivo" referrerpolicy="strict-origin-when-cross-origin"
+        allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+    </template>
   </section>
 
   <section class="reveal">
@@ -202,15 +208,19 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </div>
     <!-- Los carteles traen botones dibujados: toda la imagen es el enlace, para que tocarlos sí funcione -->
     <div class="showcase">
-      <div class="track" id="track">
+      <div class="track" id="track" ontouchstart="verCartel()">
       <a class="slide" href="#informacion"><img src="img/trio-grupo.jpg" alt="Trío Roma: música en vivo para serenatas, eventos sociales, bodas y aniversarios. Reserva tu evento." width="1536" height="1024" loading="lazy"></a>
-      <a class="slide wa-direct" href="https://wa.me/525528276864" target="_blank" rel="noopener"><img src="img/trio-guitarras.jpg" alt="Trío Roma con sus guitarras: serenatas, cumpleaños, bodas y eventos privados. Contáctanos por WhatsApp." width="1536" height="1024" loading="lazy"></a>
-      <a class="slide wa-direct" href="https://wa.me/525528276864" target="_blank" rel="noopener"><img src="img/trio-solista.jpg" alt="Boleros, rancheras, trova y música del recuerdo para tus eventos. Contáctanos por WhatsApp." width="1199" height="1312" loading="lazy"></a>
+      <a class="slide wa-direct" onclick="registrarClic('whatsapp_galeria', 'galeria')" href="https://wa.me/525528276864" target="_blank" rel="noopener"><img src="img/trio-guitarras.jpg" alt="Trío Roma con sus guitarras: serenatas, cumpleaños, bodas y eventos privados. Contáctanos por WhatsApp." width="1536" height="1024" loading="lazy"></a>
+      <a class="slide wa-direct" onclick="registrarClic('whatsapp_galeria', 'galeria')" href="https://wa.me/525528276864" target="_blank" rel="noopener"><img src="img/trio-solista.jpg" alt="Boleros, rancheras, trova y música del recuerdo para tus eventos. Contáctanos por WhatsApp." width="1199" height="1312" loading="lazy"></a>
       </div>
       <div class="nav">
-        <button type="button" class="arrow" id="prev" aria-label="Cartel anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-        <div class="dots" id="dots"></div>
-        <button type="button" class="arrow" id="next" aria-label="Siguiente cartel"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+        <button type="button" class="arrow" id="prev" onclick="verCartel(cartelQueSeVe - 1)" aria-label="Cartel anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <div class="dots" id="dots">
+          <button type="button" onclick="verCartel(0)" aria-label="Ver cartel 1" aria-current="true"></button>
+          <button type="button" onclick="verCartel(1)" aria-label="Ver cartel 2"></button>
+          <button type="button" onclick="verCartel(2)" aria-label="Ver cartel 3"></button>
+        </div>
+        <button type="button" class="arrow" id="next" onclick="verCartel(cartelQueSeVe + 1)" aria-label="Siguiente cartel"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
       </div>
     </div>
     <div class="gallery">
@@ -273,10 +283,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <a href="https://www.facebook.com/648121918380718" target="_blank" rel="noopener" aria-label="Facebook">
         <svg viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.3v7A10 10 0 0 0 22 12z"/></svg>
       </a>
-      <a href="https://m.me/648121918380718" target="_blank" rel="noopener" aria-label="Messenger">
+      <a onclick="registrarClic('messenger_redes', 'redes')" href="https://m.me/648121918380718" target="_blank" rel="noopener" aria-label="Messenger">
         <svg viewBox="0 0 24 24"><path d="M12 2C6.4 2 2 6.1 2 11.6c0 2.9 1.2 5.4 3.2 7.1V22l3-1.7c.9.2 1.8.4 2.8.4 5.6 0 10-4.1 10-9.6S17.6 2 12 2zm1 12.9-2.6-2.7-4.9 2.7 5.4-5.7 2.6 2.7 4.9-2.7-5.4 5.7z"/></svg>
       </a>
-      <a id="wa-social" href="https://wa.me/525528276864" target="_blank" rel="noopener" aria-label="WhatsApp">
+      <a id="wa-social" onclick="registrarClic('whatsapp_redes', 'redes')" href="https://wa.me/525528276864" target="_blank" rel="noopener" aria-label="WhatsApp">
         <svg viewBox="0 0 24 24"><use href="#i-wa"/></svg>
       </a>
       <a href="https://www.youtube.com/watch?v=Gs9F0rgJSzE" target="_blank" rel="noopener" aria-label="YouTube">
@@ -290,13 +300,30 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <p class="eyebrow">Opiniones</p>
       <h2 class="serif">Lo que dicen nuestros clientes</h2>
     </div>
-    <p class="g-summary" id="g-summary" hidden></p>
+    <!-- Calificación de Google Maps: la llena mostrarResumenDeGoogle() de app.js; estilos .g-summary en styles.css -->
+    <p class="g-summary" id="resumen-google" hidden>
+      <b id="g-promedio"></b>
+      <span class="stars" id="g-estrellas"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></span>
+      <span><span id="g-total"></span> opiniones en Google Maps</span>
+    </p>
+
+    <!-- Tarjetas de opinión: las crea crearTarjetaDeOpinion() de app.js con la plantilla de abajo; estilos .review en styles.css -->
     <div class="reviews" id="reviews"></div>
-    <a class="locate" id="g-maps" href="https://www.google.com/maps?cid=7611179312467519075" target="_blank" rel="noopener">Ver todas las opiniones en Google Maps</a>
-    <a class="locate" href="https://www.facebook.com/648121918380718/reviews" target="_blank" rel="noopener">Ver más opiniones en Facebook</a>
+    <template id="plantilla-opinion">
+      <figure class="review">
+        <div class="stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+        <blockquote></blockquote>
+        <figcaption>
+          <img class="review-foto" alt="" loading="lazy" referrerpolicy="no-referrer" hidden>
+          <span><b><a class="review-nombre" target="_blank" rel="noopener"></a></b><small class="review-evento"></small></span>
+        </figcaption>
+      </figure>
+    </template>
+    <a class="locate" id="g-maps" onclick="registrarClic('opiniones', 'ver_google')" href="https://www.google.com/maps?cid=7611179312467519075" target="_blank" rel="noopener">Ver todas las opiniones en Google Maps</a>
+    <a class="locate" onclick="registrarClic('opiniones', 'ver_facebook')" href="https://www.facebook.com/648121918380718/reviews" target="_blank" rel="noopener">Ver más opiniones en Facebook</a>
     <div class="review-form">
       <b class="serif">¿Ya nos contrataste? Cuéntanos qué te pareció</b>
-      <a class="btn call" id="g-review" href="https://www.google.com/maps?cid=7611179312467519075" target="_blank" rel="noopener">★ Califícanos en Google</a>
+      <a class="btn call" id="g-review" onclick="registrarClic('opiniones', 'escribir_google')" href="https://www.google.com/maps?cid=7611179312467519075" target="_blank" rel="noopener">★ Califícanos en Google</a>
       <p class="hint">Tu opinión se publica en tu nombre en Google Maps.</p>
     </div>
   </section>
@@ -307,15 +334,15 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <h2 class="serif">¿Tienes dudas? Llámanos</h2>
     </div>
     <div class="contact">
-      <a class="btn call" data-quote="call" href="tel:+525528276864">
+      <a class="btn call" onclick="registrarClic('cotizar_llamada', 'contacto')" href="tel:+525528276864">
         <svg viewBox="0 0 24 24"><use href="#i-tel"/></svg>
         Llamar al 55 2827 6864
       </a>
-      <a class="btn wa wa-direct" data-quote="whatsapp" href="https://wa.me/525528276864" target="_blank" rel="noopener">
+      <a class="btn wa wa-direct" onclick="registrarClic('cotizar_whatsapp', 'contacto')" href="https://wa.me/525528276864" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24"><use href="#i-wa"/></svg>
         Escribir por WhatsApp
       </a>
-      <button type="button" class="locate" id="share">
+      <button type="button" class="locate" id="share" onclick="compartirPagina()">
         <svg viewBox="0 0 24 24"><path d="M18 16a3 3 0 0 0-2.2 1l-7-4a3 3 0 0 0 0-2l7-4A3 3 0 1 0 15 5l-7 4a3 3 0 1 0 0 6l7 4a3 3 0 1 0 3-3z"/></svg>
         <span id="share-text">Compartir con alguien</span>
       </button>
