@@ -121,11 +121,29 @@ function centrarCartel(numero) {
   vitrina.scrollTo({ left: cartel.offsetLeft - (vitrina.clientWidth - cartel.offsetWidth) / 2, behavior: "smooth" });
 }
 
-// Flechas y puntitos: onclick="verCartel(cartelQueSeVe + 1)", onclick="verCartel(2)". Pausa el avance automático 8 s.
-// Al deslizar con el dedo: ontouchstart="verCartel()" solo pausa, sin mover.
+// Flechas y puntitos: onclick="verCartel(2)". Al deslizar con el dedo: ontouchstart="verCartel()" solo pausa. Pausa el avance automático 8 s.
 function verCartel(numero) {
   pausadaHasta = Date.now() + 8000;
   if (numero !== undefined) centrarCartel(numero);
+}
+
+// Vitrina al moverse (onscroll en index.html): anota qué cartel quedó al centro y marca su puntito
+function marcarPuntito() {
+  const centro = vitrina.scrollLeft + vitrina.clientWidth / 2;
+  cartelQueSeVe = carteles.findIndex(function (cartel) { return cartel.offsetLeft + cartel.offsetWidth > centro; });
+  document.querySelectorAll("#dots button").forEach(function (puntito, numero) {
+    puntito.setAttribute("aria-current", numero === cartelQueSeVe);
+  });
+}
+
+// ─── Al bajar ──────────────────────────────────────────────────
+
+// Al bajar: la barra de arriba sale al pasar la portada, y los botones fijos de cotizar al pasar los de «¿Cómo contratarnos?» (ya en «Escúchanos»)
+function mostrarBarrasAlBajar() {
+  const pasoLaPortada = document.querySelector(".hero .contact").getBoundingClientRect().bottom < 0;
+  const pasoLosUltimosBotones = document.querySelector("#informacion .contact").getBoundingClientRect().bottom < 0;
+  document.getElementById("bar").classList.toggle("on", pasoLaPortada);
+  document.getElementById("botones-fijos").classList.toggle("oculta", !pasoLosUltimosBotones);
 }
 
 // ─── Al cargar la página ───────────────────────────────────────
@@ -141,26 +159,10 @@ OPINIONES.forEach(function (opinion) {
 });
 mostrarOpinionesDeGoogle().catch(function () {});
 
-// Vitrina: marca el puntito del cartel que se ve
-const vigilanteDeCarteles = new IntersectionObserver(function (cambios) {
-  cambios.forEach(function (cambio) {
-    if (!cambio.isIntersecting) return;
-    cartelQueSeVe = carteles.indexOf(cambio.target);
-    document.querySelectorAll("#dots button").forEach(function (puntito, numero) {
-      puntito.setAttribute("aria-current", numero === cartelQueSeVe);
-    });
-  });
-}, { root: vitrina, threshold: 0.6 });
-carteles.forEach(function (cartel) { vigilanteDeCarteles.observe(cartel); });
-
-// Vitrina: avanza sola cada 4 s si está en pantalla, nadie la tocó hace poco y la persona no pidió menos movimiento
+// La vitrina avanza sola cada 4 s, salvo que la hayan tocado hace poco
 setInterval(function () {
-  const vitrinaEnPantalla = vitrina.getBoundingClientRect().top < innerHeight && vitrina.getBoundingClientRect().bottom > 0;
-  const pidioMenosMovimiento = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (vitrinaEnPantalla && Date.now() > pausadaHasta && !pidioMenosMovimiento) centrarCartel(cartelQueSeVe + 1);
+  if (Date.now() > pausadaHasta) centrarCartel(cartelQueSeVe + 1);
 }, 4000);
 
-// Barra superior: aparece cuando la portada ya no se ve
-new IntersectionObserver(function (cambios) {
-  document.getElementById("bar").classList.toggle("on", !cambios[0].isIntersecting);
-}).observe(document.querySelector(".hero"));
+mostrarBarrasAlBajar();
+addEventListener("scroll", mostrarBarrasAlBajar, { passive: true });

@@ -208,7 +208,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </div>
     <!-- Los carteles traen botones dibujados: toda la imagen es el enlace, para que tocarlos sí funcione -->
     <div class="showcase">
-      <div class="track" id="track" ontouchstart="verCartel()">
+      <div class="track" id="track" ontouchstart="verCartel()" onscroll="marcarPuntito()">
       <a class="slide" href="#informacion"><img src="img/trio-grupo.jpg" alt="Trío Roma: música en vivo para serenatas, eventos sociales, bodas y aniversarios. Reserva tu evento." width="1536" height="1024" loading="lazy"></a>
       <a class="slide wa-direct" onclick="registrarClic('whatsapp_galeria', 'galeria')" href="https://wa.me/525528276864" target="_blank" rel="noopener"><img src="img/trio-guitarras.jpg" alt="Trío Roma con sus guitarras: serenatas, cumpleaños, bodas y eventos privados. Contáctanos por WhatsApp." width="1536" height="1024" loading="lazy"></a>
       <a class="slide wa-direct" onclick="registrarClic('whatsapp_galeria', 'galeria')" href="https://wa.me/525528276864" target="_blank" rel="noopener"><img src="img/trio-solista.jpg" alt="Boleros, rancheras, trova y música del recuerdo para tus eventos. Contáctanos por WhatsApp." width="1199" height="1312" loading="lazy"></a>
@@ -355,8 +355,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </footer>
 </main>
 
-<!-- Siempre visible: cotizar sin tener que bajar -->
-<div class="dock">
+<!-- Botones fijos de cotizar: aparecen al bajar, cuando ya no se ven los de la portada (app.js quita la clase oculta) -->
+<div class="dock oculta" id="botones-fijos">
   <a class="btn wa wa-direct" onclick="registrarClic('cotizar_whatsapp', 'barra')" href="https://wa.me/525528276864" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><use href="#i-wa"/></svg>Cotiza por WhatsApp</a>
   <a class="btn call" onclick="registrarClic('cotizar_llamada', 'barra')" href="tel:+525528276864"><svg viewBox="0 0 24 24"><use href="#i-tel"/></svg>Llamar</a>
 </div>
