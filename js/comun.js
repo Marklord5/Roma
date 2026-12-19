@@ -3,7 +3,7 @@ document.documentElement.classList.add("js");
 
 // Conversiones de Google Ads
 const CONVERSION_CLIC_EN_WHATSAPP = "AW-18623973440/oh5RCN3Oj8kdEMCQzbBF";
-const CONVERSION_CLIC_PARA_LLAMAR = ""; // Pendiente: crear «clic para llamar» en Google Ads y pegar aquí su etiqueta
+const CONVERSION_CLIC_PARA_LLAMAR = "AW-18623973440/-mnKCPSU5s8dEMCQzbBF";
 
 // ─── Clics ─────────────────────────────────────────────────────
 
