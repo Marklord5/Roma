@@ -236,8 +236,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <p class="sub">Hay momentos que se recuerdan toda la vida. Les ponemos la música.</p>
     </div>
     <ul class="info">
-      <li><span>♥</span><b>Serenatas a domicilio</b>Sorprende a quien más quieres: llegamos a su casa y le cantamos las canciones que tú elijas.</li>
-      <li><span>∞</span><b>Bodas y aniversarios</b>Música en vivo para el día más importante de su historia.</li>
+      <li><span>♥</span><b><a href="/serenatas/">Serenatas a domicilio</a></b>Sorprende a quien más quieres: llegamos a su casa y le cantamos las canciones que tú elijas. <a href="/serenatas/">Ver serenatas</a></li>
+      <li><span>∞</span><b><a href="/bodas/">Bodas y aniversarios</a></b>Música en vivo para el día más importante de su historia. <a href="/bodas/">Ver bodas</a></li>
       <li><span>✦</span><b>Cumpleaños y XV años</b>Festeja con un trío en vivo y las canciones favoritas del festejado.</li>
       <li><span>✿</span><b>Misas y funerales</b>Acompañamos con respeto la despedida de un ser querido.</li>
       <li><span>♫</span><b>Reuniones familiares y de empresa</b>Boleros y música del recuerdo para que todos canten.</li>
@@ -268,7 +268,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <details><summary>¿Qué música toca el trío?</summary><p>Boleros, rancheras, trova, baladas y música del recuerdo. Si quieres una canción en especial, avísanos y la llevamos.</p></details>
       <details><summary>¿A qué zonas van?</summary><p>Toda la Ciudad de México y el Estado de México: Neza, Chimalhuacán, La Paz, Chalco, Ixtapaluca, Texcoco, Iztapalapa y más. También hacemos eventos foráneos en Puebla, Morelos e Hidalgo.</p></details>
       <details><summary>¿Para qué eventos contratan al trío?</summary><p>Bodas, serenatas, cumpleaños, aniversarios, XV años, misas, funerales y reuniones familiares o de empresa.</p></details>
-      <details><summary>¿Hacen serenatas a domicilio?</summary><p>Sí. Llegamos a la casa o al lugar que nos digas en la Ciudad de México y el Estado de México. Mándanos por WhatsApp la dirección, la fecha y la hora.</p></details>
+      <details><summary>¿Hacen serenatas a domicilio?</summary><p>Sí. Llegamos a la casa o al lugar que nos digas en la Ciudad de México y el Estado de México. Mándanos por WhatsApp la dirección, la fecha y la hora. <a href="/serenatas/">Más sobre serenatas</a>.</p></details>
       <details><summary>¿Tocan en misas y funerales?</summary><p>Sí. Acompañamos misas y funerales con respeto, con las canciones que la familia elija.</p></details>
       <details><summary>¿Cómo aparto la fecha?</summary><p>Escríbenos por WhatsApp o llámanos al 55 2827 6864 con la fecha, hora y lugar de tu evento. Te confirmamos disponibilidad.</p></details>
     </div>
@@ -349,10 +349,20 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </div>
   </section>
 
-  <footer>Trío Roma · Trío musical y música en vivo en CDMX y Estado de México</footer>
+  <footer>
+    <nav class="links"><a href="/">Inicio</a> · <a href="/serenatas/">Serenatas</a> · <a href="/bodas/">Bodas</a></nav>
+    Trío Roma · Trío musical y música en vivo en CDMX y Estado de México
+  </footer>
 </main>
 
+<!-- Siempre visible: cotizar sin tener que bajar -->
+<div class="dock">
+  <a class="btn wa wa-direct" onclick="registrarClic('cotizar_whatsapp', 'barra')" href="https://wa.me/525528276864" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><use href="#i-wa"/></svg>Cotiza por WhatsApp</a>
+  <a class="btn call" onclick="registrarClic('cotizar_llamada', 'barra')" href="tel:+525528276864"><svg viewBox="0 0 24 24"><use href="#i-tel"/></svg>Llamar</a>
+</div>
+
 <script src="js/config.js"></script>
+<script src="js/comun.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

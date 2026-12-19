@@ -1,14 +1,8 @@
-document.documentElement.classList.add("js");
-
 // ─── Configuración ─────────────────────────────────────────────
 
 const NUMERO_DE_WHATSAPP = "525528276864";
 const MENSAJE_PARA_COTIZAR = "Hola, Trío Roma. Quisiera cotizar un evento. Fecha: ___ · Tipo de evento: ___ · Alcaldía o municipio: ___";
 const DIRECCION_DE_LA_PAGINA = "https://trio-musical-cdmx.com/";
-
-// Conversiones de Google Ads
-const CONVERSION_CLIC_EN_WHATSAPP = "AW-18623973440/oh5RCN3Oj8kdEMCQzbBF";
-const CONVERSION_CLIC_PARA_LLAMAR = ""; // Pendiente: crear «clic para llamar» en Google Ads y pegar aquí su etiqueta
 
 // Opiniones reales de clientes (con su permiso). La foto y el enlace son opcionales.
 const OPINIONES = [
@@ -23,23 +17,6 @@ const OPINIONES = [
 
 // Ficha de Google Maps («Trío Musical», Acequia 300, Neza). Vacío = solo se ven las OPINIONES de arriba.
 const GOOGLE_PLACE_ID = "";
-
-// ─── Clics ─────────────────────────────────────────────────────
-
-// Anota cualquier clic para Google: onclick="registrarClic('cotizar_whatsapp', 'portada')" en index.html.
-// Los tipos 'cotizar_whatsapp' y 'cotizar_llamada' también cuentan como conversión en Google Ads (se cuenta el clic, no el mensaje ni la llamada).
-function registrarClic(tipo, origen) {
-  window.dataLayer = window.dataLayer || [];
-  window.dataLayer.push({ event: tipo, origin: origen });
-
-  let conversion = "";
-  if (tipo === "cotizar_whatsapp") conversion = CONVERSION_CLIC_EN_WHATSAPP;
-  if (tipo === "cotizar_llamada") conversion = CONVERSION_CLIC_PARA_LLAMAR;
-
-  if (conversion) {
-    try { gtag("event", "conversion", { send_to: conversion }); } catch {} // Si Google no cargó, el botón sigue funcionando
-  }
-}
 
 // Botón «Compartir con alguien»: abre el menú de compartir del teléfono o, si no hay, copia el link
 async function compartirPagina() {
@@ -59,15 +36,6 @@ async function compartirPagina() {
     textoDelBoton.textContent = DIRECCION_DE_LA_PAGINA; // Ni copiar se pudo: se lo mostramos
   }
   setTimeout(function () { textoDelBoton.textContent = "Compartir con alguien"; }, 4000);
-}
-
-// Botón del video: cambia la foto por el video de YouTube (la plantilla está en index.html)
-function reproducirVideo() {
-  const botonDelVideo = document.getElementById("yt");
-  if (botonDelVideo.querySelector("iframe")) return;
-
-  botonDelVideo.replaceChildren(document.getElementById("plantilla-video").content.cloneNode(true));
-  registrarClic("ver_video", "video");
 }
 
 // ─── Opiniones ─────────────────────────────────────────────────
@@ -196,12 +164,3 @@ setInterval(function () {
 new IntersectionObserver(function (cambios) {
   document.getElementById("bar").classList.toggle("on", !cambios[0].isIntersecting);
 }).observe(document.querySelector(".hero"));
-
-// Secciones: aparecen suavemente al entrar en pantalla
-function aparecerSecciones() {
-  document.querySelectorAll(".reveal:not(.in)").forEach(function (seccion) {
-    if (seccion.getBoundingClientRect().top < innerHeight * 0.9) seccion.classList.add("in");
-  });
-}
-aparecerSecciones();
-addEventListener("scroll", aparecerSecciones, { passive: true });
